@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Giallo sul set</title>
+<meta name="description" content="Il Prof. Malato, capo della polizia, ti manda a risolvere un enigma sul set. Cerca indizi nelle stanze e nei documenti di produzione.">
+<link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;700&family=Cinzel+Decorative:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#120d14;--panel:#1e1620;--panel2:#2a1f2e;--gold:#e8b84a;--red:#c8453b;--green:#5fb36b;--text:#f1e8d8;--mute:#a99ab0}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:'Alegreya Sans',system-ui,sans-serif;font-size:18px;line-height:1.35}
+#app{max-width:640px;margin:0 auto;padding:12px 16px 40px}
+h1{font-family:'Cinzel Decorative',serif;color:var(--gold);font-size:26px;text-align:center;margin:8px 0}
+h2{font-size:18px;color:var(--gold);margin:16px 0 6px}
+.chief{display:flex;gap:10px;align-items:flex-start;margin:10px 0}
+.chief svg{flex:0 0 84px;width:84px;height:84px;background:var(--panel2);border-radius:12px}
+.bubble{position:relative;background:#f1e8d8;color:#241a28;padding:10px 12px;border-radius:12px;flex:1;font-weight:700}
+.bubble:before{content:"";position:absolute;left:-8px;top:18px;border:8px solid transparent;border-right-color:#f1e8d8;border-left:0}
+.card{background:var(--panel);border:1px solid #3a2c40;border-radius:12px;padding:12px;margin:8px 0}
+button{font:inherit;color:var(--text);background:var(--panel2);border:1px solid #4a3a52;border-radius:10px;padding:12px 14px;min-height:46px;cursor:pointer}
+button.main{background:var(--gold);color:#241a28;border-color:var(--gold);font-weight:700}
+button.red{background:var(--red);border-color:var(--red);font-weight:700}
+button:disabled{opacity:.45}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.tabs button{flex:1 1 45%;font-size:16px}
+.tabs button.on{background:var(--gold);color:#241a28;font-weight:700}
+.obj{display:block;width:100%;text-align:left;margin:6px 0}
+.obj.done{border-color:var(--green)}
+.sus{margin:6px 0;padding:8px 10px;background:var(--panel2);border-radius:10px;font-size:16px}
+.sus b{color:var(--gold)}.sus i{color:var(--mute)}
+.opt{display:block;width:100%;text-align:left;margin:6px 0}
+.note{font-size:16px;color:var(--mute)}
+.clue{background:var(--panel2);border-left:4px solid var(--gold);padding:8px 10px;margin:6px 0;border-radius:6px;font-size:16px}
+.ok{color:var(--green);font-weight:700}.ko{color:var(--red);font-weight:700}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="casi/caso1.js"></script>
+<script src="casi/caso2.js"></script>
+<script src="casi/caso3.js"></script>
+<script src="casi/caso4.js"></script>
+<script src="casi/caso5.js"></script>
+<script>
+(function () {
+  var app = document.getElementById('app');
+  var CASI = window.CASI || [];
+  var S = { c: null, found: {}, room: 0, say: '', mode: 'case', acc: null, q: null, fails: 0 };
+
+  var TAUNTS = [
+    'Allora, testonə! Ancora non hai risolto l’enigma? Guarda che facciamo brutta figura con tutti!',
+    'Guarda che ti licenzio!',
+    'Testonə! Così non andiamo da nessuna parte!',
+    'Ma che combini? In commissariato ridono di noi!',
+    'Ancora sbagliato? Guarda che ti licenzio davvero!'
+  ];
+  var tn = 0;
+  function taunt() { var t = TAUNTS[tn % TAUNTS.length]; tn++; return t; }
+
+  var actx;
+  function beep(f, d, type) {
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      var o = actx.createOscillator(), g = actx.createGain();
+      o.type = type || 'square'; o.frequency.value = f;
+      g.gain.value = 0.05; o.connect(g); g.connect(actx.destination);
+      o.start(); g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + d); o.stop(actx.currentTime + d);
+    } catch (e) {}
+  }
+  function good() { beep(660, 0.12); setTimeout(function () { beep(880, 0.18); }, 110); }
+  function bad() { beep(180, 0.3, 'sawtooth'); }
+
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+  function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+
+  function solved() { try { return JSON.parse(localStorage.getItem('giallo_solved') || '[]'); } catch (e) { return []; } }
+  function saveSolved(id) { try { var s = solved(); if (s.indexOf(id) < 0) s.push(id); localStorage.setItem('giallo_solved', JSON.stringify(s)); } catch (e) {} }
+  function resetSolved() { try { localStorage.removeItem('giallo_solved'); } catch (e) {} }
+
+  var FACE = '<svg viewBox="0 0 100 100" aria-label="Il capo della polizia">' +
+    '<rect width="100" height="100" fill="#2a1f2e"/>' +
+    '<path d="M22 40 Q50 6 78 40 Z" fill="#1d2b4a" stroke="#0e1527" stroke-width="2"/>' +
+    '<rect x="18" y="38" width="64" height="8" rx="3" fill="#10192f"/>' +
+    '<circle cx="50" cy="30" r="5" fill="#e8b84a"/>' +
+    '<ellipse cx="50" cy="62" rx="26" ry="28" fill="#e4b896" stroke="#5b3b2a" stroke-width="2"/>' +
+    '<path d="M24 66 Q50 108 76 66 Q70 84 50 88 Q30 84 24 66Z" fill="#b9b4b0"/>' +
+    '<circle cx="39" cy="58" r="8" fill="#fff" stroke="#222" stroke-width="2"/><circle cx="61" cy="58" r="8" fill="#fff" stroke="#222" stroke-width="2"/>' +
+    '<line x1="47" y1="58" x2="53" y2="58" stroke="#222" stroke-width="2"/>' +
+    '<circle cx="39" cy="59" r="2.5" fill="#222"/><circle cx="61" cy="59" r="2.5" fill="#222"/>' +
+    '<path d="M31 48 L45 52 M69 48 L55 52" stroke="#4a3a30" stroke-width="3" stroke-linecap="round"/>' +
+    '<path d="M42 76 Q50 80 58 76" fill="none" stroke="#5b2a2a" stroke-width="2.5"/>' +
+    '<rect x="46.5" y="77" width="3.4" height="5" rx="1" fill="#fff" stroke="#222" stroke-width="1"/><rect x="50.3" y="77" width="3.4" height="5" rx="1" fill="#fff" stroke="#222" stroke-width="1"/>' +
+    '</svg>';
+
+  function chief() { return '<div class="chief">' + FACE + '<div class="bubble">' + esc(S.say) + '</div></div>'; }
+
+  function start() {
+    S.c = null; S.mode = 'start';
+    S.say = 'Sono il capo della polizia. C’è un enigma sul set e tu sei il mio detective. Non farmi fare brutta figura!';
+    app.innerHTML = '<h1>Giallo sul set</h1>' + chief() +
+      '<div class="card"><p>Esplora le stanze, tocca gli oggetti e leggi i documenti di produzione: decoupage tecnico, shot list e fabbisogno tecnico. Poi accusa il colpevole, con una prova.</p>' +
+      '<p class="note">Casi risolti: ' + solved().length + ' su ' + CASI.length + '</p>' +
+      '<button class="main" id="go">Nuovo caso</button></div>';
+    document.getElementById('go').onclick = newCase;
+  }
+
+  function newCase() {
+    var sv = solved();
+    var pool = CASI.filter(function (c) { return sv.indexOf(c.id) < 0; });
+    if (!pool.length) { resetSolved(); pool = CASI.slice(); }
+    S.c = pool[Math.floor(Math.random() * pool.length)];
+    S.found = {}; S.room = 0; S.fails = 0; S.mode = 'case';
+    S.say = 'Il caso è «' + S.c.titolo + '». Muoviti, e non fare il testonə!';
+    render();
+  }
+
+  function render() {
+    var c = S.c;
+    var h = '<h1>Giallo sul set</h1>' + chief();
+    h += '<div class="card"><b>' + esc(c.titolo) + '</b><p>' + esc(c.mistero) + '</p></div>';
+    h += '<h2>Sospettati</h2>' + c.sospettati.map(function (s) {
+      return '<div class="sus"><b>' + esc(s.n) + '</b>, ' + esc(s.ruolo) + '<br><i>«' + esc(s.alibi) + '»</i></div>';
+    }).join('');
+    h += '<h2>Stanze</h2><div class="row tabs">' + c.stanze.map(function (r, i) {
+      return '<button data-room="' + i + '" class="' + (i === S.room ? 'on' : '') + '">' + esc(r.n) + '</button>';
+    }).join('') + '</div>';
+    var room = c.stanze[S.room];
+    h += room.oggetti.map(function (o, i) {
+      var k = S.room + '_' + i, d = S.found[k];
+      return '<button class="obj ' + (d ? 'done' : '') + '" data-obj="' + i + '">' + (d ? '✓ ' : '🔍 ') + esc(o.n) + '</button>';
+    }).join('');
+    if (S.q) h += qHtml();
+    h += '<h2>Taccuino</h2>' + notebook();
+    h += '<div style="margin-top:14px"><button class="red" id="acc">Accusa il colpevole</button></div>';
+    app.innerHTML = h;
+    bind();
+  }
+
+  function notebook() {
+    var out = [];
+    S.c.stanze.forEach(function (r, ri) { r.oggetti.forEach(function (o, oi) {
+      if (S.found[ri + '_' + oi]) out.push('<div class="clue"><b>' + esc(o.n) + ':</b> ' + esc(o.t) + '</div>');
+    }); });
+    return out.length ? out.join('') : '<p class="note">Ancora nessun indizio.</p>';
+  }
+
+  function qHtml() {
+    var q = S.q, o = q.obj.q;
+    return '<div class="card"><b>' + esc(q.obj.n) + '</b><p>Per aprirlo rispondi: ' + esc(o.d) + '</p>' +
+      q.opts.map(function (t, i) {
+        return '<button class="opt" data-opt="' + i + '"' + (q.wrong.indexOf(i) >= 0 ? ' disabled' : '') + '>' + esc(t) + '</button>';
+      }).join('') + '</div>';
+  }
+
+  function bind() {
+    [].forEach.call(app.querySelectorAll('[data-room]'), function (b) {
+      b.onclick = function () { S.room = +b.dataset.room; S.q = null; render(); };
+    });
+    [].forEach.call(app.querySelectorAll('[data-obj]'), function (b) {
+      b.onclick = function () { openObj(+b.dataset.obj); };
+    });
+    [].forEach.call(app.querySelectorAll('[data-opt]'), function (b) {
+      b.onclick = function () { answer(+b.dataset.opt); };
+    });
+    var a = document.getElementById('acc'); if (a) a.onclick = accuse;
+  }
+
+  function openObj(i) {
+    var o = S.c.stanze[S.room].oggetti[i], k = S.room + '_' + i;
+    if (S.found[k]) { S.say = o.t; S.q = null; render(); return; }
+    if (o.q) {
+      var opts = shuffle(o.q.o);
+      S.q = { obj: o, key: k, opts: opts, right: opts.indexOf(o.q.o[0]), wrong: [] };
+      S.say = 'Prima rispondi bene, poi apri.';
+    } else { S.found[k] = true; S.say = o.t; S.q = null; good(); }
+    render();
+  }
+
+  function answer(i) {
+    var q = S.q;
+    if (i === q.right) {
+      S.found[q.key] = true; good();
+      S.say = q.obj.t + ' (' + q.obj.q.s + ')';
+      S.q = null;
+    } else {
+      q.wrong.push(i); bad(); S.fails++;
+      S.say = taunt();
+    }
+    render();
+  }
+
+  function accuse() {
+    var keys = 0;
+    S.c.stanze.forEach(function (r, ri) { r.oggetti.forEach(function (o, oi) { if (o.key && S.found[ri + '_' + oi]) keys++; }); });
+    if (!keys) { S.say = 'Accusi senza prove? Torna a cercare indizi, testonə!'; S.q = null; render(); return; }
+    S.mode = 'acc'; S.acc = { step: 1 }; S.q = null;
+    S.say = 'Chi è il colpevole?';
+    accRender();
+  }
+
+  function accRender() {
+    var c = S.c, h = '<h1>Giallo sul set</h1>' + chief();
+    if (S.acc.step === 1) {
+      h += '<div class="card"><b>Chi accusi?</b>' + c.sospettati.map(function (s, i) {
+        return '<button class="opt" data-sus="' + i + '">' + esc(s.n) + ', ' + esc(s.ruolo) + '</button>';
+      }).join('') + '<button id="back">Torno a cercare</button></div>';
+    } else if (S.acc.step === 2) {
+      h += '<div class="card"><b>Accusi ' + esc(c.sospettati[S.acc.sus].n) + '. Quale prova lo inchioda?</b>';
+      c.stanze.forEach(function (r, ri) { r.oggetti.forEach(function (o, oi) {
+        if (S.found[ri + '_' + oi]) h += '<button class="opt" data-pr="' + ri + '_' + oi + '">' + esc(o.n) + ': ' + esc(o.t) + '</button>';
+      }); });
+      h += '<button id="back">Torno a cercare</button></div>';
+    } else {
+      h += '<div class="card"><b class="ok">Caso risolto!</b><p>' + esc(c.verita) + '</p>' +
+        '<p class="note">Risposte sbagliate: ' + S.fails + '</p><button class="main" id="next">Prossimo caso</button> <button id="home">Menu</button></div>';
+    }
+    app.innerHTML = h;
+    var b = document.getElementById('back'); if (b) b.onclick = function () { S.mode = 'case'; S.say = 'Torna a lavorare, testonə!'; render(); };
+    [].forEach.call(app.querySelectorAll('[data-sus]'), function (e) {
+      e.onclick = function () { S.acc = { step: 2, sus: +e.dataset.sus }; S.say = 'E la prova?'; accRender(); };
+    });
+    [].forEach.call(app.querySelectorAll('[data-pr]'), function (e) {
+      e.onclick = function () {
+        var p = e.dataset.pr.split('_'), o = c.stanze[+p[0]].oggetti[+p[1]];
+        if (S.acc.sus === c.colpevole && o.key) {
+          good(); saveSolved(c.id); S.acc = { step: 3 }; S.say = 'Bravo, detective! Niente licenziamento, per stavolta.'; accRender();
+        } else {
+          bad(); S.fails++; S.mode = 'case'; S.say = taunt(); render();
+        }
+      };
+    });
+    var n = document.getElementById('next'); if (n) n.onclick = newCase;
+    var hm = document.getElementById('home'); if (hm) hm.onclick = start;
+  }
+
+  start();
+})();
+</script>
+</body>
+</html>
