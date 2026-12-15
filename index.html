@@ -290,6 +290,12 @@ p.t { margin: 0; color: var(--muted); }
   var say = null, preview = null, lastLine = '';
   var LINES = ['Ah ah ah! Ti ho fregato!', 'Che bel collo hai... per una nota sul registro!', 'Ti faccio un’offerta che non puoi rifiutare: la ripetizione!',
     'Amo l’odore di una verifica al mattino!', 'Dici a me? No, dici a TE: hai sbagliato!', 'Non conosci il potere del lato oscuro... dei compiti!'];
+  var HIT_LINES = ['La tua bocciatura è vicina!', 'Ti abbasso il voto... e anche la media!', 'A settembre ti aspetta l’esame di riparazione!',
+    'Il tuo futuro? Un bel debito formativo!', 'Ti segno un bel due sul registro!', 'Scrivi cento volte: non disturberò il Prof. Malato!',
+    'Chiamo i tuoi genitori... tutti e due!', 'La tua media scende, come la tua dignità!', 'Ti sbatto fuori dal set!', 'Ti boccio e ti rimando a casa!',
+    'Nessuno può battere il Prof. Malato!', 'Sono imbattibile: ho il registro dalla mia parte!', 'Arrenditi: io qui comando da trent’anni!'];
+  var lastHit = '';
+  function pickHit() { var l; do { l = HIT_LINES[rnd(0, HIT_LINES.length - 1)]; } while (l === lastHit && HIT_LINES.length > 1); lastHit = l; return l; }
   function pickLine() { var l; do { l = LINES[rnd(0, LINES.length - 1)]; } while (l === lastLine && LINES.length > 1); lastLine = l; return l; }
   function shout(txt, ms) { say = { txt: txt, t: ms / 1000 }; }
   function laugh() { [0, 160, 320].forEach(function (d, i) { setTimeout(function () { sfx(420 - i * 70, 300 - i * 60, 0.13, 'square', 0.045); }, d); }); }
@@ -308,6 +314,7 @@ p.t { margin: 0; color: var(--muted); }
   function hurtHero(d) {
     if (P.guard) d = Math.round(d * P.gf);
     P.hp = Math.max(0, P.hp - d); fx.hHit = 0.35; num('-' + d, 'h', '#ff8a7a'); sfx(200, 70, 0.25, 'sawtooth', 0.06); updateUI();
+    if (P.hp > 0) { shout(pickHit(), 3200); laugh(); }
   }
 
   async function act(kind) {
