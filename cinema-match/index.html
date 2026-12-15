@@ -1,0 +1,479 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Cinema Match</title>
+<meta name="claude:search" content="Gioco puzzle da telefono in stile Candy Crush a tema cinema: si scambiano ciak, bobine, cineprese, popcorn, stelle e biglietti per farne file da tre o più. Cinque livelli con obiettivi e mosse limitate, pezzi speciali e una curiosità di storia del cinema dopo ogni livello. Match-3 didattico.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Special+Elite&display=swap">
+<style>
+/* Layout: palcoscenico 360x500 scalato al viewport. Canvas per griglia e HUD, DOM per le schermate. Tema velluto rosso del cinema. */
+:root {
+  --bg: #1c070b;
+  --cream: #f3e6c6;
+  --gold: #e3a82b;
+  --wine: #5a0f1a;
+  --ink: #2a0d12;
+  --display: "Cinzel Decorative", "Palatino Linotype", Georgia, serif;
+  --type: "Special Elite", "Courier New", monospace;
+  color-scheme: dark;
+}
+[hidden] { display: none !important; }
+html { box-sizing: border-box; height: 100%; }
+*, *::before, *::after { box-sizing: inherit; }
+body {
+  margin: 0; height: 100%; background: var(--bg); color: var(--cream); font-family: var(--type);
+  padding-block: 0;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  overflow: hidden; -webkit-user-select: none; user-select: none;
+}
+#wrap { height: 100%; display: flex; align-items: center; justify-content: center; min-width: 0; }
+#stage { position: relative; overflow: hidden; background: #000; outline: 2px solid var(--gold); --u: 1px; }
+#cv { display: block; touch-action: none; }
+.ov {
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; gap: calc(10*var(--u)); padding: calc(22*var(--u)); background: rgba(28,7,11,.9);
+}
+.ov h1, .ov h2 { font-family: var(--display); font-weight: 900; margin: 0; color: var(--gold); line-height: 1.1; text-wrap: balance; }
+.ov h1 { font-size: calc(34*var(--u)); }
+.ov h2 { font-size: calc(26*var(--u)); }
+.ov p { margin: 0; font-size: calc(14*var(--u)); line-height: 1.4; text-wrap: balance; max-width: calc(300*var(--u)); }
+.ov .goal { color: var(--gold); font-size: calc(15*var(--u)); }
+.ov .fact { background: var(--cream); color: var(--ink); padding: calc(10*var(--u)) calc(12*var(--u)); border: calc(3*var(--u)) double var(--ink); font-size: calc(13*var(--u)); text-align: left; }
+.ov .fact b { display: block; font-family: var(--display); font-size: calc(14*var(--u)); color: #a8312f; margin-bottom: calc(3*var(--u)); }
+button.btn {
+  font-family: var(--display); font-weight: 900; font-size: calc(17*var(--u)); background: var(--gold); color: var(--ink);
+  border: calc(3*var(--u)) solid var(--cream); padding: calc(10*var(--u)) calc(22*var(--u)); cursor: pointer; margin-top: calc(6*var(--u));
+}
+button.btn:hover { background: #f1bb3f; }
+button.btn:focus-visible { outline: 3px solid var(--cream); outline-offset: 3px; }
+</style>
+
+<div id="wrap">
+  <div id="stage">
+    <canvas id="cv" width="360" height="500"></canvas>
+    <div id="ov" class="ov">
+      <h1 id="oh">Cinema Match</h1>
+      <p id="op"></p>
+      <p class="goal" id="og"></p>
+      <div class="fact" id="of" hidden><b>Lo sapevi?</b><span id="ot"></span></div>
+      <button class="btn" id="ob" type="button">Ciak, si gira!</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var W = 360, H = 500, COLS = 8, ROWS = 8, CS = 42, BX = 12, BY = 112;
+  var TYPES = [
+    { n: 'ciak', c: '#4a6fa5' }, { n: 'bobine', c: '#c98a14' }, { n: 'cineprese', c: '#b3342f' },
+    { n: 'popcorn', c: '#2e8b7a' }, { n: 'stelle', c: '#7a4fb0' }, { n: 'biglietti', c: '#d1613a' }
+  ];
+  var LEVELS = [
+    { name: 'Il ciak', moves: 18, goals: [{ t: 0, n: 12 }],
+      fact: 'Il ciak serve a sincronizzare immagine e suono: lo schiocco si sente nell’audio e si vede nel fotogramma. Sopra si scrivono anche scena e ripresa.' },
+    { name: 'La pellicola', moves: 20, goals: [{ t: 1, n: 14 }, { t: 2, n: 14 }],
+      fact: 'Dal cinema sonoro lo standard è 24 fotogrammi al secondo: la cinepresa scatta 24 immagini ogni secondo e il nostro occhio le vede come movimento.' },
+    { name: 'Il montaggio', moves: 22, goals: [{ score: 1600 }],
+      fact: 'Negli anni Venti Lev Kuleshov mostrò che lo stesso volto, accostato a immagini diverse, sembrava esprimere emozioni diverse. Il significato nasce dal montaggio.' },
+    { name: 'Il carrello', moves: 24, goals: [{ t: 4, n: 15 }, { t: 5, n: 15 }, { t: 3, n: 8 }],
+      fact: 'Il carrello è una piattaforma su binari che permette movimenti di macchina fluidi. Il film italiano Cabiria, del 1914, lo rese celebre.' },
+    { name: 'Il festival', moves: 26, goals: [{ score: 2600 }, { t: 1, n: 12 }],
+      fact: 'La Mostra del Cinema di Venezia, nata nel 1932, è il più antico festival di cinema del mondo.' }
+  ];
+
+  var $ = function (id) { return document.getElementById(id); };
+  var stage = $('stage'), cv = $('cv'), ctx = cv.getContext('2d');
+  var RM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var k = 1, board = [], sel = null, down = null, busy = true, state = 'intro';
+  var lvl = 0, moves = 0, pts = 0, total = 0, prog = [0, 0, 0, 0, 0, 0], pops = [], shake = 0, T = 0;
+  var ac = null;
+
+  function resize() {
+    var r = $('wrap').getBoundingClientRect();
+    var s = Math.max(0.3, Math.min(r.width / W, r.height / H));
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    stage.style.width = Math.floor(W * s) + 'px'; stage.style.height = Math.floor(H * s) + 'px';
+    stage.style.setProperty('--u', s + 'px');
+    cv.width = Math.round(W * s * dpr); cv.height = Math.round(H * s * dpr);
+    cv.style.width = Math.floor(W * s) + 'px'; cv.style.height = Math.floor(H * s) + 'px';
+    k = (W * s * dpr) / W;
+  }
+  window.addEventListener('resize', resize);
+
+  function sfx(f1, f2, d, type, v) {
+    if (!ac) return;
+    try {
+      var t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain();
+      o.type = type || 'triangle';
+      o.frequency.setValueAtTime(f1, t); o.frequency.exponentialRampToValueAtTime(f2, t + d);
+      g.gain.setValueAtTime(v || 0.05, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+      o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + d);
+    } catch (e) {}
+  }
+
+  function anim(ms, fn) {
+    return new Promise(function (res) {
+      if (RM) { fn(1); res(); return; }
+      var t0 = performance.now();
+      (function f(now) { var p = Math.min(1, (now - t0) / ms); fn(p); if (p < 1) requestAnimationFrame(f); else res(); })(t0);
+    });
+  }
+
+  /* ---------- logica griglia ---------- */
+  function mk(t, r, c) { return { t: t, sp: false, x: c, y: r, tx: c, ty: r, s: 1, a: 1, done: false }; }
+  function rt() { return Math.floor(Math.random() * 6); }
+
+  function genBoard() {
+    board = [];
+    for (var r = 0; r < ROWS; r++) {
+      var row = [];
+      for (var c = 0; c < COLS; c++) {
+        var t;
+        do { t = rt(); } while ((c >= 2 && row[c - 1].t === t && row[c - 2].t === t) || (r >= 2 && board[r - 1][c].t === t && board[r - 2][c].t === t));
+        row.push(mk(t, r, c));
+      }
+      board.push(row);
+    }
+  }
+
+  function runsFrom(get) {
+    var runs = [], r, c, e, i, t, run;
+    for (r = 0; r < ROWS; r++) {
+      c = 0;
+      while (c < COLS) {
+        t = get(r, c); e = c + 1;
+        while (e < COLS && get(r, e) === t) e++;
+        if (e - c >= 3) { run = []; for (i = c; i < e; i++) run.push([r, i]); runs.push(run); }
+        c = e;
+      }
+    }
+    for (c = 0; c < COLS; c++) {
+      r = 0;
+      while (r < ROWS) {
+        t = get(r, c); e = r + 1;
+        while (e < ROWS && get(e, c) === t) e++;
+        if (e - r >= 3) { run = []; for (i = r; i < e; i++) run.push([i, c]); runs.push(run); }
+        r = e;
+      }
+    }
+    return runs;
+  }
+  function findRuns() { return runsFrom(function (r, c) { return board[r][c].t; }); }
+
+  function hasMove() {
+    var g = [], r, c;
+    for (r = 0; r < ROWS; r++) { g.push([]); for (c = 0; c < COLS; c++) { if (board[r][c].sp) return true; g[r].push(board[r][c].t); } }
+    var get = function (rr, cc) { return g[rr][cc]; };
+    for (r = 0; r < ROWS; r++) for (c = 0; c < COLS; c++) {
+      var nb = [[r, c + 1], [r + 1, c]];
+      for (var n = 0; n < 2; n++) {
+        var r2 = nb[n][0], c2 = nb[n][1];
+        if (r2 >= ROWS || c2 >= COLS) continue;
+        var tmp = g[r][c]; g[r][c] = g[r2][c2]; g[r2][c2] = tmp;
+        var ok = runsFrom(get).length > 0;
+        tmp = g[r][c]; g[r][c] = g[r2][c2]; g[r2][c2] = tmp;
+        if (ok) return true;
+      }
+    }
+    return false;
+  }
+
+  function settle(list, ms) {
+    var st = list.map(function (t) { return [t, t.x, t.y]; });
+    return anim(ms, function (p) {
+      var e = 1 - (1 - p) * (1 - p);
+      st.forEach(function (s) { s[0].x = s[1] + (s[0].tx - s[1]) * e; s[0].y = s[2] + (s[0].ty - s[2]) * e; });
+    });
+  }
+
+  function swapCells(a, b) {
+    var ta = board[a[0]][a[1]], tb = board[b[0]][b[1]];
+    board[a[0]][a[1]] = tb; board[b[0]][b[1]] = ta;
+    tb.tx = a[1]; tb.ty = a[0]; ta.tx = b[1]; ta.ty = b[0];
+    return [ta, tb];
+  }
+
+  async function gravity() {
+    var moving = [], c, r;
+    for (c = 0; c < COLS; c++) {
+      var w = ROWS - 1;
+      for (r = ROWS - 1; r >= 0; r--) {
+        if (board[r][c]) { if (r !== w) { board[w][c] = board[r][c]; board[r][c] = null; board[w][c].ty = w; moving.push(board[w][c]); } w--; }
+      }
+      for (r = w; r >= 0; r--) {
+        var tl = mk(rt(), r, c); tl.y = r - (w + 1) - 0.2; board[r][c] = tl; moving.push(tl);
+      }
+    }
+    await settle(moving, 300);
+  }
+
+  function addPop(txt, x, y) { pops.push({ txt: txt, x: x, y: y, t: 0 }); }
+
+  async function resolve(hot, force) {
+    var combo = 0;
+    while (true) {
+      var runs = findRuns();
+      if (!runs.length && !force.length) break;
+      combo++;
+      var clear = {}, newSp = [], keys, i;
+      runs.forEach(function (run) { run.forEach(function (p) { clear[p[0] * COLS + p[1]] = 1; }); });
+      force.forEach(function (p) { clear[p[0] * COLS + p[1]] = 1; });
+      force = [];
+      runs.forEach(function (run) {
+        if (run.length >= 4) {
+          var h = null;
+          if (hot) hot.forEach(function (p) { run.forEach(function (q) { if (q[0] === p[0] && q[1] === p[1]) h = q; }); });
+          if (!h) h = run[Math.floor(run.length / 2)];
+          newSp.push(h);
+        }
+      });
+      var changed = true;
+      while (changed) {
+        changed = false;
+        Object.keys(clear).forEach(function (key) {
+          var r = Math.floor(key / COLS), c = key % COLS, tl = board[r][c];
+          if (tl && tl.sp && !tl.done) {
+            tl.done = true; changed = true;
+            for (var j = 0; j < COLS; j++) clear[r * COLS + j] = 1;
+            for (j = 0; j < ROWS; j++) clear[j * COLS + c] = 1;
+          }
+        });
+      }
+      newSp.forEach(function (p) { delete clear[p[0] * COLS + p[1]]; var tl = board[p[0]][p[1]]; tl.sp = true; tl.done = false; });
+      hot = null;
+      keys = Object.keys(clear);
+      keys.forEach(function (key) { var tl = board[Math.floor(key / COLS)][key % COLS]; prog[tl.t]++; });
+      var gain = keys.length * 10 * combo + newSp.length * 30;
+      pts += gain;
+      var kk = keys[Math.floor(keys.length / 2)];
+      addPop((combo > 1 ? 'Combo x' + combo + '  ' : '') + '+' + gain, BX + (kk % COLS) * CS + CS / 2, BY + Math.floor(kk / COLS) * CS + CS / 2);
+      sfx(440 + combo * 110, 660 + combo * 140, 0.16, 'triangle', 0.06);
+      if (keys.length > 5) shake = 0.2;
+      await anim(200, function (p) {
+        keys.forEach(function (key) { var tl = board[Math.floor(key / COLS)][key % COLS]; tl.s = 1 + p * 0.25; tl.a = 1 - p; });
+      });
+      keys.forEach(function (key) { board[Math.floor(key / COLS)][key % COLS] = null; });
+      await gravity();
+    }
+  }
+
+  function goalsMet() {
+    return LEVELS[lvl].goals.every(function (g) { return g.score ? pts >= g.score : prog[g.t] >= g.n; });
+  }
+
+  async function doSwap(a, b) {
+    busy = true; sel = null;
+    var pair = swapCells(a, b);
+    await settle(pair, 170);
+    var runs = findRuns(), force = [];
+    if (pair[0].sp) force.push([pair[0].ty, pair[0].tx]);
+    if (pair[1].sp) force.push([pair[1].ty, pair[1].tx]);
+    if (!runs.length && !force.length) {
+      sfx(200, 140, 0.15, 'sawtooth', 0.04);
+      swapCells(a, b); await settle(pair, 170); busy = false; return;
+    }
+    moves--;
+    await resolve([a, b], force);
+    if (goalsMet()) return win();
+    if (moves <= 0) return lose();
+    if (!hasMove()) {
+      addPop('Nessuna mossa: rimescolo!', W / 2, BY + 4 * CS);
+      genBoard(); board.forEach(function (row) { row.forEach(function (t) { t.s = 0; }); });
+      await anim(350, function (p) { board.forEach(function (row) { row.forEach(function (t) { t.s = p; }); }); });
+    }
+    busy = false;
+  }
+
+  /* ---------- livelli e schermate ---------- */
+  function goalText(L) {
+    return L.goals.map(function (g) { return g.score ? 'Fai ' + g.score + ' punti' : 'Raccogli ' + g.n + ' ' + TYPES[g.t].n; }).join(' · ');
+  }
+  function showOv(h, p, g, fact, btn) {
+    $('oh').textContent = h; $('op').textContent = p; $('og').textContent = g;
+    $('of').hidden = !fact; if (fact) $('ot').textContent = fact;
+    $('ob').textContent = btn; $('ov').hidden = false;
+  }
+  function intro() {
+    var L = LEVELS[lvl]; state = 'intro'; busy = true;
+    showOv(lvl === 0 ? 'Cinema Match' : 'Livello ' + (lvl + 1) + ': ' + L.name,
+      lvl === 0 ? 'Scambia due pezzi vicini per farne file da tre o più, anche con uno scorrimento del dito. Con quattro in fila nasce un riflettore: quando lo usi pulisce tutta la riga e la colonna.' : 'Hai ' + L.moves + ' mosse.',
+      (lvl === 0 ? 'Livello 1: ' + L.name + '. ' : '') + goalText(L), '', lvl === 0 ? 'Ciak, si gira!' : 'Via!');
+  }
+  function begin() {
+    if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} }
+    if (ac && ac.resume) ac.resume();
+    var L = LEVELS[lvl];
+    genBoard(); moves = L.moves; pts = 0; prog = [0, 0, 0, 0, 0, 0]; sel = null; pops = [];
+    $('ov').hidden = true; state = 'play'; busy = false;
+    sfx(300, 700, 0.2, 'triangle', 0.05);
+  }
+  function win() {
+    var bonus = moves * 25; pts += bonus; total += pts; state = 'won'; busy = true;
+    sfx(520, 1040, 0.5, 'triangle', 0.07);
+    var last = lvl === LEVELS.length - 1;
+    showOv(last ? 'Hai vinto il festival!' : 'Scena girata!',
+      'Punti del livello: ' + pts + (bonus ? ' (di cui ' + bonus + ' per le mosse avanzate)' : '') + '. Totale: ' + total + '.',
+      '', LEVELS[lvl].fact, last ? 'Rigioca dall’inizio' : 'Prossimo livello');
+  }
+  function lose() {
+    state = 'lost'; busy = true; sfx(200, 70, 0.5, 'sawtooth', 0.06);
+    showOv('Mosse finite', 'Per questo livello serviva: ' + goalText(LEVELS[lvl]) + '.', '', '', 'Riprova il livello');
+  }
+  $('ob').addEventListener('click', function () {
+    if (state === 'intro' || state === 'lost') { if (state === 'lost') { begin(); } else begin(); }
+    else if (state === 'won') {
+      if (lvl === LEVELS.length - 1) { lvl = 0; total = 0; } else lvl++;
+      intro();
+    }
+  });
+
+  /* ---------- disegno ---------- */
+  function rr(x, y, w, h, r) {
+    ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+  }
+  function circ(x, y, r) { ctx.beginPath(); ctx.arc(x, y, r, 0, 6.2832); }
+  var ICON = [
+    function (f, d) {
+      ctx.fillStyle = f; ctx.fillRect(-12, -3, 24, 15); ctx.fillRect(-12, -12, 24, 7);
+      ctx.fillStyle = d;
+      for (var i = 0; i < 4; i++) { ctx.beginPath(); ctx.moveTo(-10 + i * 6, -12); ctx.lineTo(-6 + i * 6, -12); ctx.lineTo(-8 + i * 6, -5); ctx.lineTo(-12 + i * 6, -5); ctx.closePath(); ctx.fill(); }
+      ctx.fillRect(-8, 3, 16, 2);
+    },
+    function (f, d) {
+      circ(0, 0, 12); ctx.fillStyle = f; ctx.fill(); ctx.fillStyle = d;
+      for (var i = 0; i < 5; i++) { var a = i * 1.2566 - 1.57; circ(Math.cos(a) * 7, Math.sin(a) * 7, 2.6); ctx.fill(); }
+      circ(0, 0, 2.4); ctx.fill();
+    },
+    function (f, d) {
+      ctx.fillStyle = f; ctx.fillRect(-13, -4, 19, 14);
+      ctx.beginPath(); ctx.moveTo(6, -1); ctx.lineTo(14, -6); ctx.lineTo(14, 12); ctx.lineTo(6, 7); ctx.closePath(); ctx.fill();
+      circ(-8, -9, 5); ctx.fill(); circ(1, -9, 5); ctx.fill();
+      ctx.fillStyle = d; circ(-8, -9, 1.8); ctx.fill(); circ(1, -9, 1.8); ctx.fill();
+    },
+    function (f, d) {
+      ctx.fillStyle = f; ctx.beginPath(); ctx.moveTo(-9, 0); ctx.lineTo(9, 0); ctx.lineTo(7, 13); ctx.lineTo(-7, 13); ctx.closePath(); ctx.fill();
+      circ(-6, -3, 5); ctx.fill(); circ(1, -6, 5.5); ctx.fill(); circ(7, -2, 4.5); ctx.fill();
+      ctx.fillStyle = d; ctx.fillRect(-4, 2, 2.5, 10); ctx.fillRect(1.5, 2, 2.5, 10);
+    },
+    function (f) {
+      ctx.fillStyle = f; ctx.beginPath();
+      for (var i = 0; i < 10; i++) { var a = -1.5708 + i * 0.6283, r = i % 2 ? 5.5 : 13; ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r + 1); }
+      ctx.closePath(); ctx.fill();
+    },
+    function (f, d, c) {
+      rr(-14, -8, 28, 16, 2); ctx.fillStyle = f; ctx.fill();
+      ctx.fillStyle = c; circ(-14, 0, 3.5); ctx.fill(); circ(14, 0, 3.5); ctx.fill();
+      ctx.fillStyle = d; for (var i = -5; i <= 5; i += 3.5) ctx.fillRect(5, i - 1, 1.6, 2);
+      ctx.fillRect(-9, -3, 10, 2); ctx.fillRect(-9, 1, 7, 2);
+    }
+  ];
+  function drawTile(t, cx, cy, s, a, sp, isSel) {
+    var h = CS / 2 - 3;
+    ctx.save(); ctx.globalAlpha = a; ctx.translate(cx, cy); ctx.scale(s * (isSel ? 1.08 : 1), s * (isSel ? 1.08 : 1));
+    rr(-h, -h, 2 * h, 2 * h, 9); ctx.fillStyle = TYPES[t].c; ctx.fill();
+    rr(-h + 2, -h + 2, 2 * h - 4, h - 2, 7); ctx.fillStyle = 'rgba(255,255,255,.14)'; ctx.fill();
+    ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(0,0,0,.35)'; rr(-h, -h, 2 * h, 2 * h, 9); ctx.stroke();
+    ICON[t]('#fff3d4', 'rgba(0,0,0,.45)', TYPES[t].c);
+    if (sp) {
+      ctx.globalAlpha = a * (0.65 + 0.35 * Math.sin(T * 6));
+      ctx.lineWidth = 3; ctx.strokeStyle = '#ffffff'; rr(-h - 1, -h - 1, 2 * h + 2, 2 * h + 2, 10); ctx.stroke();
+      ctx.fillStyle = '#ffffff';
+      for (var i = 0; i < 4; i++) { var an = i * 1.5708 + T; ctx.beginPath(); ctx.moveTo(Math.cos(an) * 4, Math.sin(an) * 4); ctx.lineTo(Math.cos(an + 0.2) * 16, Math.sin(an + 0.2) * 16); ctx.lineTo(Math.cos(an - 0.2) * 16, Math.sin(an - 0.2) * 16); ctx.closePath(); ctx.globalAlpha = a * 0.28; ctx.fill(); }
+    }
+    ctx.restore();
+  }
+
+  function drawBG() {
+    var g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#46101c'); g.addColorStop(1, '#1c070b');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    for (var x = 0; x < W; x += 20) { ctx.fillStyle = 'rgba(0,0,0,' + (0.10 + 0.10 * Math.sin(x * 0.45)) + ')'; ctx.fillRect(x, 0, 10, H); }
+    rr(BX - 6, BY - 6, COLS * CS + 12, ROWS * CS + 12, 12); ctx.fillStyle = 'rgba(10,2,4,.6)'; ctx.fill();
+    ctx.lineWidth = 3; ctx.strokeStyle = '#e3a82b'; ctx.stroke();
+    for (var i = 0; i < 14; i++) { circ(BX - 6 + i * ((COLS * CS + 12) / 13), BY - 6, 2); ctx.fillStyle = '#ffd97a'; ctx.fill(); }
+  }
+
+  function drawHUD() {
+    var L = LEVELS[lvl];
+    ctx.textAlign = 'left'; ctx.fillStyle = '#e3a82b'; ctx.font = '12px "Special Elite", monospace'; ctx.fillText('Livello ' + (lvl + 1) + ' · ' + L.name, 14, 18);
+    ctx.fillStyle = '#f3e6c6'; ctx.font = '12px "Special Elite", monospace'; ctx.fillText('MOSSE', 14, 40);
+    ctx.font = '900 30px "Cinzel Decorative", Georgia, serif'; ctx.fillStyle = moves <= 4 ? '#ff7a66' : '#fff3d4'; ctx.fillText(String(Math.max(0, moves)), 14, 72);
+    ctx.textAlign = 'right'; ctx.font = '12px "Special Elite", monospace'; ctx.fillStyle = '#f3e6c6'; ctx.fillText('PUNTI', W - 14, 40);
+    ctx.font = '900 30px "Cinzel Decorative", Georgia, serif'; ctx.fillStyle = '#fff3d4'; ctx.fillText(String(pts), W - 14, 72);
+    var x = 14, y = 94;
+    L.goals.forEach(function (gl) {
+      if (gl.score) {
+        var w = 110, p = Math.min(1, pts / gl.score);
+        rr(x, y - 6, w, 12, 6); ctx.fillStyle = 'rgba(0,0,0,.5)'; ctx.fill();
+        if (p > 0) { rr(x, y - 6, Math.max(12, w * p), 12, 6); ctx.fillStyle = '#e3a82b'; ctx.fill(); }
+        ctx.textAlign = 'left'; ctx.fillStyle = '#f3e6c6'; ctx.font = '11px "Special Elite", monospace'; ctx.fillText(Math.min(pts, gl.score) + '/' + gl.score, x + w + 6, y + 4);
+        x += w + 62;
+      } else {
+        drawTile(gl.t, x + 11, y, 0.5, 1, false, false);
+        var done = prog[gl.t] >= gl.n;
+        ctx.textAlign = 'left'; ctx.font = '12px "Special Elite", monospace'; ctx.fillStyle = done ? '#9be28f' : '#f3e6c6';
+        ctx.fillText(Math.min(prog[gl.t], gl.n) + '/' + gl.n, x + 26, y + 4);
+        x += 80;
+      }
+    });
+  }
+
+  function frame(now) {
+    requestAnimationFrame(frame);
+    T = now / 1000;
+    ctx.setTransform(k, 0, 0, k, 0, 0);
+    ctx.save();
+    if (shake > 0 && !RM) { shake -= 0.016; ctx.translate((Math.random() - 0.5) * 4, (Math.random() - 0.5) * 4); }
+    drawBG();
+    if (board.length) {
+      ctx.save(); ctx.beginPath(); ctx.rect(BX, BY, COLS * CS, ROWS * CS); ctx.clip();
+      for (var r = 0; r < ROWS; r++) for (var c = 0; c < COLS; c++) {
+        var tl = board[r][c]; if (!tl) continue;
+        drawTile(tl.t, BX + tl.x * CS + CS / 2, BY + tl.y * CS + CS / 2, tl.s, tl.a, tl.sp, sel && sel[0] === r && sel[1] === c);
+      }
+      ctx.restore();
+    }
+    ctx.restore();
+    drawHUD();
+    ctx.textAlign = 'center';
+    for (var i = pops.length - 1; i >= 0; i--) {
+      var p = pops[i]; p.t += 0.016; if (p.t > 1.1) { pops.splice(i, 1); continue; }
+      ctx.globalAlpha = Math.max(0, 1 - p.t / 1.1); ctx.font = '900 15px "Cinzel Decorative", Georgia, serif';
+      ctx.lineWidth = 4; ctx.strokeStyle = '#1c070b'; ctx.strokeText(p.txt, Math.min(W - 70, Math.max(70, p.x)), p.y - p.t * 30);
+      ctx.fillStyle = '#ffd97a'; ctx.fillText(p.txt, Math.min(W - 70, Math.max(70, p.x)), p.y - p.t * 30); ctx.globalAlpha = 1;
+    }
+  }
+
+  /* ---------- comandi ---------- */
+  function cellAt(e) {
+    var rc = cv.getBoundingClientRect();
+    var lx = (e.clientX - rc.left) * W / rc.width, ly = (e.clientY - rc.top) * H / rc.height;
+    var c = Math.floor((lx - BX) / CS), r = Math.floor((ly - BY) / CS);
+    return { lx: lx, ly: ly, p: (r >= 0 && r < ROWS && c >= 0 && c < COLS) ? [r, c] : null };
+  }
+  function adj(a, b) { return Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) === 1; }
+  cv.addEventListener('pointerdown', function (e) {
+    if (busy || state !== 'play') return;
+    var q = cellAt(e); if (!q.p) return;
+    try { cv.setPointerCapture(e.pointerId); } catch (x) {}
+    down = { p: q.p, x: q.lx, y: q.ly, done: false };
+    if (sel && adj(sel, q.p)) { var s = sel; sel = null; down.done = true; doSwap(s, q.p); return; }
+    sel = q.p; sfx(700, 800, 0.05, 'square', 0.02);
+  });
+  cv.addEventListener('pointermove', function (e) {
+    if (!down || down.done || busy) return;
+    var q = cellAt(e), dx = q.lx - down.x, dy = q.ly - down.y;
+    if (Math.hypot(dx, dy) > 16) {
+      var vert = Math.abs(dy) > Math.abs(dx);
+      var n = [down.p[0] + (vert ? (dy > 0 ? 1 : -1) : 0), down.p[1] + (vert ? 0 : (dx > 0 ? 1 : -1))];
+      down.done = true;
+      if (n[0] >= 0 && n[0] < ROWS && n[1] >= 0 && n[1] < COLS) { sel = null; doSwap(down.p, n); }
+    }
+  });
+  ['pointerup', 'pointercancel'].forEach(function (n) { cv.addEventListener(n, function () { down = null; }); });
+
+  genBoard(); resize(); intro(); requestAnimationFrame(frame);
+})();
+</script>
+
+</body></html>
