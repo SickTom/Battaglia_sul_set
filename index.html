@@ -1,0 +1,650 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Battaglia sul set</title>
+<meta name="claude:search" content="Gioco di ruolo a turni da telefono a tema cinema. Si sceglie un ruolo (regista, direttore della fotografia, montatore), si affronta in sei quadri il Prof. Malato, docente diavolo con corna, occhiali, capelli corti, coda, barba grigia, e si usano attacchi, difesa e cure. Le tecniche speciali funzionano rispondendo a domande su inquadrature, storia e mestieri del cinema. Dopo ogni scena si sceglie un potenziamento. RPG didattico.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;700&family=Cinzel+Decorative:wght@700;900&display=swap">
+<style>
+/* Layout: colonna unica da telefono (nemico, scena, eroe, pannello azioni). Tema teatro di notte con oro e blu. */
+:root {
+  --bg: #0d1220;
+  --panel: #172038;
+  --line: #2c3a63;
+  --cream: #f1e4c8;
+  --muted: #a9b3cf;
+  --gold: #e3a82b;
+  --hp: #4fb477;
+  --foe: #d6453d;
+  --en: #5aa9e6;
+  --display: "Cinzel Decorative", "Palatino Linotype", Georgia, serif;
+  --body: "Alegreya Sans", "Trebuchet MS", system-ui, sans-serif;
+  color-scheme: dark;
+}
+[hidden] { display: none !important; }
+html { box-sizing: border-box; min-height: 100%; background: var(--bg); }
+*, *::before, *::after { box-sizing: inherit; }
+body {
+  margin: 0; min-height: 100%; background: var(--bg); color: var(--cream); font-family: var(--body); font-size: 17px; line-height: 1.35;
+  padding-block: 12px 24px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+#app { max-width: 480px; margin: 0 auto; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+header { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+header h1 { font-family: var(--display); font-weight: 900; font-size: 20px; margin: 0; color: var(--gold); }
+#scene { color: var(--muted); font-size: 15px; white-space: nowrap; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; min-width: 0; }
+.name { display: flex; justify-content: space-between; gap: 10px; font-weight: 700; }
+.name span:last-child { font-weight: 400; color: var(--muted); font-variant-numeric: tabular-nums; }
+.bar { height: 10px; background: #0a0f1c; border-radius: 6px; overflow: hidden; margin: 6px 0; }
+.bar i { display: block; height: 100%; width: 100%; transition: width .35s ease; }
+#ebar i { background: var(--foe); } #hbar i { background: var(--hp); }
+#intent { font-size: 15.5px; color: var(--cream); }
+#intent b { color: var(--gold); }
+#pips { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; font-size: 15px; color: var(--muted); }
+#pips i { width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--en); display: inline-block; }
+#pips i.on { background: var(--en); }
+canvas { display: block; width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--line); background: #000; }
+#log { margin: 0; min-height: 2.7em; color: var(--cream); font-size: 17px; }
+#panel { display: grid; gap: 8px; }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+button {
+  font-family: var(--body); font-size: 17px; color: var(--cream); background: var(--panel); border: 2px solid var(--line);
+  border-radius: 10px; padding: 10px 12px; text-align: left; cursor: pointer; min-height: 56px; min-width: 0;
+}
+button b { display: block; font-size: 18px; color: var(--gold); }
+button small { display: block; font-size: 14px; color: var(--muted); line-height: 1.25; margin-top: 2px; }
+button:hover:not(:disabled) { border-color: var(--gold); }
+button:focus-visible { outline: 3px solid var(--cream); outline-offset: 2px; }
+button:disabled { opacity: .4; cursor: not-allowed; }
+button.go { scroll-margin-bottom: 24px; background: var(--gold); color: #1b1305; border-color: var(--gold); text-align: center; font-weight: 700; }
+button.ok { border-color: var(--hp); background: #17382a; }
+button.bad { border-color: var(--foe); background: #3a1b1d; }
+.q { font-size: 19px; font-weight: 700; margin: 0; }
+.ex { margin: 0; padding: 8px 10px; border-left: 4px solid var(--gold); background: #101830; font-size: 16px; }
+.big { font-family: var(--display); font-weight: 900; font-size: 24px; color: var(--gold); margin: 0; text-wrap: balance; }
+p.t { margin: 0; color: var(--muted); }
+@media (max-width: 380px) { .grid { grid-template-columns: 1fr; } }
+</style>
+
+<main id="app">
+  <header><h1>Battaglia sul set</h1><span id="scene"></span></header>
+  <section class="card" id="ecard" hidden>
+    <div class="name"><span id="ename"></span><span id="etxt"></span></div>
+    <div class="bar" id="ebar"><i></i></div>
+    <div id="intent"></div>
+  </section>
+  <canvas id="cv" width="360" height="200" aria-label="Scena del combattimento"></canvas>
+  <section class="card" id="hcard" hidden>
+    <div class="name"><span id="hname"></span><span id="htxt"></span></div>
+    <div class="bar" id="hbar"><i></i></div>
+    <div id="pips"></div>
+  </section>
+  <p id="log" aria-live="polite"></p>
+  <section id="panel"></section>
+</main>
+
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var cv = $('cv'), ctx = cv.getContext('2d');
+  var RM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var ac = null;
+  var rnd = function (a, b) { return a + Math.floor(Math.random() * (b - a + 1)); };
+  var wait = function (ms) { return new Promise(function (r) { setTimeout(r, RM ? Math.min(ms, 150) : ms); }); };
+  function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function h(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
+  function sfx(f1, f2, d, type, v) {
+    if (!ac) return;
+    try {
+      var t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain();
+      o.type = type || 'triangle'; o.frequency.setValueAtTime(f1, t); o.frequency.exponentialRampToValueAtTime(f2, t + d);
+      g.gain.setValueAtTime(v || 0.05, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+      o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + d);
+    } catch (e) {}
+  }
+
+  var CLASSES = [
+    { id: 'reg', n: 'Regista', d: 'Il più forte in attacco. Guida la scena.', hp: 90, en: 5, atk: 11, crit: 0, heal: 1, gf: 0.5, col: '#c0392b' },
+    { id: 'dop', n: 'Direttore della fotografia', d: 'Con la luce giusta i colpi vanno spesso a segno al doppio.', hp: 80, en: 5, atk: 9, crit: 0.3, heal: 1, gf: 0.5, col: '#2c7a7b' },
+    { id: 'mon', n: 'Montatore', d: 'Resiste di più e si cura meglio.', hp: 105, en: 6, atk: 8, crit: 0, heal: 1.5, gf: 0.35, col: '#8e5ac8' }
+  ];
+  var ENEMIES = [
+    { n: 'Il Prof. Malato', art: 'devil', boss: true, hp: 45, f: 'Il docente della materia ti aspetta in cattedra.',
+      moves: [{ k: 'atk', v: 7, t: 'Interrogazione' }, { k: 'atk', v: 7, t: 'Ti mette 2 per antipatia' }, { k: 'heavy', v: 14, t: 'Voto in rosso' }] },
+    { n: 'Il Prof. Malato', art: 'devil', boss: true, hp: 60, f: 'Stavolta ha preparato una verifica a sorpresa.',
+      moves: [{ k: 'atk', v: 8, t: 'Nota sul registro' }, { k: 'drain', v: 2, t: 'Ti toglie la ricreazione' }, { k: 'heavy', v: 15, t: 'Verifica fatta fare al collega di sostegno' }] },
+    { n: 'Il Prof. Malato', art: 'devil', boss: true, hp: 75, f: 'Ti fissa e aspetta che tu risponda.',
+      moves: [{ k: 'atk', v: 9, t: 'Domanda alla lavagna' }, { k: 'heal', v: 12, t: 'Rispiega da capo' }, { k: 'atk', v: 9, t: 'Telefona a tua madre' }, { k: 'heavy', v: 16, t: 'Compito in classe' }] },
+    { n: 'Il Prof. Malato', art: 'devil', boss: true, hp: 90, f: 'Segna tutti gli errori sul registro.',
+      moves: [{ k: 'atk', v: 10, t: 'Rimprovero' }, { k: 'drain', v: 2, t: 'Ti toglie la ricreazione' }, { k: 'atk', v: 10, t: 'Ti fa leggere ad alta voce' }, { k: 'heavy', v: 18, t: 'Debito formativo' }] },
+    { n: 'Il Prof. Malato', art: 'devil', boss: true, hp: 140, f: 'È tornato più severo che mai.',
+      moves: [{ k: 'atk', v: 12, t: 'Interrogazione a sorpresa' }, { k: 'heal', v: 15, t: 'Cancella la lavagna' }, { k: 'heavy', v: 22, t: 'Sospensione' }, { k: 'atk', v: 12, t: 'Ti sposta all’ultimo banco' }] },
+    { n: 'Il Prof. Malato', art: 'devil', boss: true, hp: 150, f: 'È il boss di tutte le scene e questa è la sfida finale.',
+      moves: [{ k: 'atk', v: 13, t: 'Interrogazione a sorpresa' }, { k: 'drain', v: 2, t: 'Ti toglie la ricreazione' }, { k: 'heavy', v: 24, t: 'Verifica il lunedì dopo la gita' }, { k: 'heal', v: 16, t: 'Ride malvagiamente' }, { k: 'atk', v: 13, t: 'Ti dice: «Ho sbagliato a correggere, ti abbasso il voto»' }] }
+  ];
+  var QS = [
+    ['Quanto può durare al massimo un cortometraggio secondo le regole dell’Academy (gli Oscar)?', ['40 minuti, titoli di coda compresi', '10 minuti', '90 minuti'], 'Per l’Academy il cortometraggio dura fino a 40 minuti, titoli di coda inclusi.'],
+    ['A quanti fotogrammi al secondo si girava di solito nel cinema muto?', ['Tra 16 e 18', '24', '30'], 'Il muto girava a velocità variabile, in genere 16-18 fotogrammi al secondo. Il 24 arrivò con il sonoro.'],
+    ['Quale sistema sonoro usò Il cantante di jazz (1927)?', ['Il Vitaphone, con il suono registrato su disco', 'Il Dolby Stereo', 'Il suono ottico sulla pellicola'], 'Il Vitaphone sincronizzava la proiezione con dischi separati. Il suono ottico sulla pellicola arrivò poco dopo.'],
+    ['Secondo la leggenda, come scoprì Méliès il trucco della sostituzione (stop trick)?', ['La cinepresa si inceppò durante una ripresa in strada', 'Lo imparò da Edison', 'Lo inventò per Viaggio nella Luna'], 'Si racconta che un inceppamento facesse comparire un carro funebre al posto di un autobus: da lì nacquero molti trucchi.'],
+    ['Chi scrisse le didascalie di Cabiria (1914)?', ['Gabriele D’Annunzio', 'Luigi Pirandello', 'Italo Svevo'], 'D’Annunzio firmò le didascalie e il film lanciò il kolossal storico italiano.'],
+    ['Chi era il volto inquadrato nell’esperimento di Kuleshov?', ['Ivan Mozžuchin', 'Vsevolod Pudovkin', 'Sergej Ejzenštejn'], 'Kuleshov usò lo stesso primo piano dell’attore Mozžuchin accostato a immagini diverse.'],
+    ['Quale film di Ejzenštejn contiene la sequenza della scalinata di Odessa?', ['La corazzata Potëmkin', 'Sciopero!', 'Ottobre'], 'La corazzata Potëmkin è del 1925 e usa il montaggio delle attrazioni.'],
+    ['A cosa serve la regola dei 180 gradi?', ['A mantenere coerenti le posizioni e le direzioni dei personaggi tra le inquadrature', 'A limitare la durata di un’inquadratura', 'A scegliere l’obiettivo giusto'], 'Restando sullo stesso lato dell’asse d’azione, lo spettatore non si disorienta.'],
+    ['Quale film del 2002 di Sokurov è girato in un unico piano sequenza senza tagli?', ['Arca russa', 'Nodo alla gola', 'Birdman'], 'Arca russa è un vero piano sequenza di circa 96 minuti. Nodo alla gola e Birdman nascondono i tagli.'],
+    ['Chi scrisse la sceneggiatura di Ladri di biciclette (1948) insieme ad altri?', ['Cesare Zavattini', 'Tonino Guerra', 'Ennio Flaiano'], 'Zavattini è il grande teorico e sceneggiatore del neorealismo.'],
+    ['Quale film di Truffaut, del 1959, ha come protagonista Antoine Doinel?', ['I 400 colpi', 'Jules e Jim', 'Fahrenheit 451'], 'I 400 colpi è uno dei film che aprono la Nouvelle Vague.'],
+    ['Quale film di Godard (1960) è famoso per i jump cut?', ['Fino all’ultimo respiro', 'Il disprezzo', 'Questa è la mia vita'], 'I jump cut spezzano la continuità e rompono le regole del montaggio classico.'],
+    ['Come si chiama l’illuminazione con forte contrasto tra luce e ombra, tipica del noir?', ['Low-key', 'High-key', 'Luce piatta'], 'La low-key lascia grandi zone d’ombra. La high-key è luminosa e morbida.'],
+    ['Cosa succede alla profondità di campo se apri il diaframma?', ['Diminuisce', 'Aumenta', 'Non cambia'], 'Più il diaframma è aperto, meno zone restano a fuoco: lo sfondo si sfoca.'],
+    ['Quale film di Orson Welles (1941) è famoso per la profondità di campo del direttore della fotografia Gregg Toland?', ['Quarto potere', 'L’infernale Quinlan', 'Il processo'], 'In Quarto potere primo piano e sfondo restano nitidi insieme.'],
+    ['Un personaggio accende una radio e noi sentiamo la canzone. Che suono è?', ['Diegetico', 'Extradiegetico', 'Fuori campo'], 'È diegetico: la sorgente è nel mondo del film. La musica che solo lo spettatore sente è extradiegetica.'],
+    ['Cosa fa un rumorista (Foley artist)?', ['Ricrea in studio i rumori di scena, come passi e porte', 'Mixa la colonna sonora', 'Doppia le voci'], 'I rumori sono aggiunti in post-produzione, in sincrono con le immagini.'],
+    ['Cos’è stato il Codice Hays?', ['Un codice di autocensura dei film di Hollywood', 'Un premio per i registi', 'Un formato di pellicola'], 'Fu applicato dal 1934 e controllò per decenni cosa si poteva mostrare.'],
+    ['Quale rapporto d’immagine, 1,37:1, fu lo standard del sonoro classico?', ['Formato Academy', 'Cinemascope', 'Panoramico 2,39:1'], 'Il formato Academy è quasi quadrato. Il Cinemascope arrivò negli anni Cinquanta.'],
+    ['Cos’è il fuori campo?', ['Ciò che esiste nella scena ma non è visibile nell’inquadratura', 'Una ripresa sfocata', 'Un errore di montaggio'], 'Un suono o un personaggio fuori campo suggeriscono lo spazio oltre i bordi dell’immagine.'],
+    ['Chi diresse Ombre rosse (1939), girato nella Monument Valley?', ['John Ford', 'Sergio Leone', 'Howard Hawks'], 'Ford rese la Monument Valley l’immagine del western.'],
+    ['Chi firmò le musiche dei western di Sergio Leone?', ['Ennio Morricone', 'Nino Rota', 'Piero Piccioni'], 'Morricone usò fischi, chitarre elettriche e voci come veri personaggi sonori.'],
+    ['Quale film di Fellini (1963) ha per protagonista un regista in crisi creativa?', ['8½', 'La strada', 'La dolce vita'], '8½ è il film dedicato ai blocchi e ai sogni di un regista.'],
+    ['Cos’è un MacGuffin, secondo Hitchcock?', ['Un oggetto che muove la trama ma conta poco in sé', 'Un obiettivo grandangolare', 'Un tipo di montaggio veloce'], 'È il pretesto che fa correre i personaggi: i documenti segreti, la valigia, il microfilm.'],
+    ['Come si chiama l’effetto di Vertigo che unisce zoom e carrellata in senso opposto?', ['Dolly zoom', 'Match cut', 'Whip pan'], 'Lo sfondo sembra allungarsi o schiacciarsi mentre il soggetto resta uguale.'],
+    ['Che cos’è un match cut?', ['Un taglio tra due inquadrature con forme o movimenti simili', 'Un taglio sbagliato', 'Una dissolvenza al nero'], 'Il più celebre è l’osso lanciato che diventa un’astronave in 2001: Odissea nello spazio.'],
+    ['Quale film del 1939 alterna bianco e nero e Technicolor?', ['Il mago di Oz', 'Casablanca', 'Rebecca'], 'In Il mago di Oz il Kansas è in bianco e nero e Oz è a colori.'],
+    ['Chi è la montatrice storica dei film di Martin Scorsese?', ['Thelma Schoonmaker', 'Margaret Booth', 'Anne V. Coates'], 'Schoonmaker ha montato quasi tutti i suoi film dal 1980 e ha vinto tre Oscar.'],
+    ['Quale direttore della fotografia italiano ha vinto tre Oscar, tra cui per Apocalypse Now?', ['Vittorio Storaro', 'Giuseppe Rotunno', 'Dante Spinotti'], 'Storaro ha vinto anche per Reds e L’ultimo imperatore.'],
+    ['Chi fondò il movimento Dogma 95 insieme a Thomas Vinterberg?', ['Lars von Trier', 'Ingmar Bergman', 'Carl Theodor Dreyer'], 'Il Dogma 95 vietava luci artificiali, musica aggiunta e set costruiti.']
+  ];
+  var POOL = [
+    { n: 'Più forza', d: 'Tutti i tuoi attacchi fanno 3 danni in più.', f: function () { P.atk += 3; } },
+    { n: 'Più cuore', d: '+20 punti vita massimi e ti curi di 20.', f: function () { P.maxHp += 20; P.hp = Math.min(P.maxHp, P.hp + 20); } },
+    { n: 'Più energia', d: '+1 energia massima: puoi usare più Tecniche di fila.', f: function () { P.maxEn++; } },
+    { n: 'Pausa caffè', d: 'Il Prof. Malato ti offre un caffè: recuperi tutti i punti vita.', f: function () { P.hp = P.maxHp; } },
+    { n: 'Pausa bagno', d: 'Posso andare in bagno? Recuperi 30 punti vita e al prossimo quadro il Prof. Malato parte con il 30% di vita in meno.', f: function () { P.hp = Math.min(P.maxHp, P.hp + 30); P.bath = true; } },
+    { n: 'Salta la verifica', d: 'Prof, oggi niente verifica! Nel primo turno del prossimo quadro subisci metà dei danni.', f: function () { P.free = true; } },
+    { n: 'Aiuto del pubblico', d: '+2 aiuti 50 e 50: nelle domande tolgono due risposte sbagliate.', f: function () { P.fifty += 2; } },
+    { n: 'Corso di montaggio', d: 'La Cura guarisce 10 punti vita in più.', f: function () { P.healBonus += 10; } }
+  ];
+
+  var P = null, E = null, enc = 0, deck = [], busy = false, fx = { hHit: 0, eHit: 0, hAtk: 0, eAtk: 0, pulse: 0 }, nums = [];
+
+  function nextQ() {
+    if (!deck.length) deck = shuffle(QS);
+    return deck.pop();
+  }
+
+  /* ---------- interfaccia ---------- */
+  function log(s) { $('log').textContent = s; }
+  function intentText() {
+    var m = E.moves[E.i % E.moves.length], d;
+    if (m.k === 'atk') d = 'colpisce per ' + m.v;
+    else if (m.k === 'heavy') d = 'colpo pesante da ' + m.v;
+    else if (m.k === 'drain') d = 'ti toglie ' + m.v + ' energia e colpisce per 4';
+    else d = 'si cura di ' + m.v;
+    return m.t + ': ' + d;
+  }
+  function updateUI() {
+    $('scene').textContent = 'Scena ' + (enc + 1) + ' di ' + ENEMIES.length;
+    if (E) {
+      $('ecard').hidden = false; $('ename').textContent = E.n; $('etxt').textContent = E.hp + ' / ' + E.maxHp;
+      $('ebar').firstChild.style.width = (100 * E.hp / E.maxHp) + '%';
+      $('intent').innerHTML = ''; var b = h('b', '', 'Prossima mossa: '); $('intent').appendChild(b); $('intent').appendChild(document.createTextNode(E.hp > 0 ? intentText() : '—'));
+    }
+    if (P) {
+      $('hcard').hidden = false; $('hname').textContent = P.cls.n; $('htxt').textContent = P.hp + ' / ' + P.maxHp + ' vita';
+      $('hbar').firstChild.style.width = (100 * P.hp / P.maxHp) + '%';
+      var pips = $('pips'); pips.innerHTML = '';
+      pips.appendChild(document.createTextNode('Energia '));
+      for (var i = 0; i < P.maxEn; i++) { var d = document.createElement('i'); if (i < P.en) d.className = 'on'; pips.appendChild(d); }
+      if (P.guard) pips.appendChild(document.createTextNode(' · in difesa'));
+    }
+  }
+  function panel(nodes) {
+    var p = $('panel'); p.innerHTML = ''; nodes.forEach(function (n) { p.appendChild(n); });
+    if (nodes.length) { try { p.scrollIntoView({ block: 'nearest', behavior: RM ? 'auto' : 'smooth' }); } catch (e) {} }
+  }
+  function btn(title, sub, fn, cls) {
+    var b = h('button'); b.type = 'button'; if (cls) b.className = cls;
+    b.appendChild(h('b', '', title)); if (sub) b.appendChild(h('small', '', sub));
+    b.addEventListener('click', fn); return b;
+  }
+
+  function showStart() {
+    $('ecard').hidden = true; $('hcard').hidden = true; P = null; $('scene').textContent = '';
+    var d0 = ENEMIES[ENEMIES.length - 1];
+    E = { n: d0.n, art: 'devil', boss: true, hp: d0.hp, maxHp: d0.hp, moves: d0.moves, i: 0, f: '' };
+    shout('Sfidami, se osi!', 1e9);
+    log('Il set è pronto. Scegli il tuo ruolo: in ogni quadro ti aspetta il Prof. Malato.');
+    var nodes = [h('p', 'big', 'Scegli il tuo ruolo')];
+    CLASSES.forEach(function (c) {
+      var cb = btn(c.n, c.d + ' Vita ' + c.hp + ', attacco ' + c.atk + ', energia ' + c.en + '.', function () { startRun(c); });
+      ['pointerenter', 'focus'].forEach(function (ev) { cb.addEventListener(ev, function () { preview = c; }); });
+      nodes.push(cb);
+    });
+    nodes.push(h('p', 't', 'Le tecniche speciali fanno più danni se rispondi bene a una domanda di cinema.'));
+    panel(nodes);
+  }
+
+  function startRun(c) {
+    say = null; preview = null;
+    if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} }
+    if (ac && ac.resume) ac.resume();
+    P = { cls: c, hp: c.hp, maxHp: c.hp, en: c.en, maxEn: c.en, atk: c.atk, crit: c.crit, heal: c.heal, gf: c.gf, guard: false, fifty: 1, healBonus: 0 };
+    enc = 0; deck = shuffle(QS); startFight();
+  }
+
+  function startFight() {
+    var s = ENEMIES[enc];
+    E = { mask: enc, n: s.n, art: s.art, cos: s.cos, boss: !!s.boss, regen: s.regen || 0, hp: s.hp, maxHp: s.hp, moves: s.moves, i: 0, f: s.f };
+    P.guard = !!P.free; P.free = false; if (P.bath) { E.hp = Math.round(E.maxHp * 0.7); P.bath = false; } busy = false; updateUI();
+    log(E.n + ' compare! ' + E.f);
+    showActions();
+  }
+
+  function showActions() {
+    var heal = Math.round((20 + P.healBonus) * P.heal);
+    var g = h('div', 'grid');
+    var a = btn('Attacco', 'Colpisci il Prof. Malato. Fa pochi danni, ma ricarichi 1 energia.', function () { act('basic'); });
+    var t = btn('Tecnica', 'Costa 2. Domanda di cinema: se rispondi giusto colpisci forte.', function () { act('tech'); }); t.disabled = P.en < 2;
+    var c = btn('Difesa', 'Ti ripari: in questo turno subisci metà dei danni. Ricarichi 1 energia.', function () { act('guard'); });
+    var d = btn('Cura', 'Recuperi ' + heal + ' punti vita. Costa 3 energia.', function () { act('heal'); }); d.disabled = P.en < 3 || P.hp >= P.maxHp;
+    [a, t, c, d].forEach(function (x) { g.appendChild(x); });
+    panel([g]);
+  }
+
+  function ask(q) {
+    return new Promise(function (resolve) {
+      var correct = q[1][0], opts = shuffle(q[1]), nodes = [h('p', 'q', q[0])], buttons = [], answered = false;
+      var wrap = h('div', ''); wrap.style.display = 'grid'; wrap.style.gap = '8px';
+      opts.forEach(function (o) {
+        var b = btn(o, '', function () { choose(o, b); }); buttons.push([o, b]); wrap.appendChild(b);
+      });
+      nodes.push(wrap);
+      var fb = null;
+      if (P.fifty > 0) {
+        fb = btn('Aiuto del pubblico (' + P.fifty + ')', 'Toglie due risposte sbagliate.', function () {
+          if (answered) return; P.fifty--; fb.disabled = true; fb.firstChild.textContent = 'Aiuto usato';
+          var wrongs = buttons.filter(function (x) { return x[0] !== correct; });
+          shuffle(wrongs).slice(0, 2).forEach(function (x) { x[1].disabled = true; });
+        });
+        nodes.push(fb);
+      }
+      panel(nodes);
+      function choose(o, b) {
+        if (answered) return; answered = true;
+        var ok = o === correct;
+        buttons.forEach(function (x) { x[1].disabled = true; if (x[0] === correct) x[1].classList.add('ok'); });
+        if (!ok) { b.classList.add('bad'); shout(pickLine(), 4500); laugh(); }
+        if (fb) fb.disabled = true;
+        sfx(ok ? 700 : 180, ok ? 1100 : 90, 0.25, ok ? 'triangle' : 'sawtooth', 0.06);
+        var ex = h('p', 'ex', (ok ? 'Giusto! ' : 'Il Prof. Malato ride: «' + lastLine + '» ') + q[2]);
+        wrap.parentNode.insertBefore(ex, fb || null);
+        var go = btn(ok ? 'Colpisci!' : 'Continua', '', function () { resolve(ok); }, 'go');
+        if (fb) fb.hidden = true;
+        $('panel').appendChild(go);
+        try { go.focus({ preventScroll: true }); go.scrollIntoView({ block: 'nearest', behavior: RM ? 'auto' : 'smooth' }); } catch (e) {}
+      }
+    });
+  }
+
+  var say = null, preview = null, lastLine = '';
+  var LINES = ['Ah ah ah! Ti ho fregato!', 'Che bel collo hai... per una nota sul registro!', 'Ti faccio un’offerta che non puoi rifiutare: la ripetizione!',
+    'Amo l’odore di una verifica al mattino!', 'Dici a me? No, dici a TE: hai sbagliato!', 'Non conosci il potere del lato oscuro... dei compiti!'];
+  function pickLine() { var l; do { l = LINES[rnd(0, LINES.length - 1)]; } while (l === lastLine && LINES.length > 1); lastLine = l; return l; }
+  function shout(txt, ms) { say = { txt: txt, t: ms / 1000 }; }
+  function laugh() { [0, 160, 320].forEach(function (d, i) { setTimeout(function () { sfx(420 - i * 70, 300 - i * 60, 0.13, 'square', 0.045); }, d); }); }
+
+  /* ---------- combattimento ---------- */
+  function num(txt, who, col) { nums.push({ txt: String(txt), x: who === 'e' ? 270 : 90, y: 90, t: 0, col: col || '#ffd97a' }); }
+  var REGEN = ['Effetto speciale: ferite cancellate in post-produzione!'];
+  function hurtEnemy(d) {
+    E.hp = Math.max(0, E.hp - d); fx.eHit = 0.35; num('-' + d, 'e'); sfx(240, 90, 0.2, 'square', 0.06);
+    if (E.regen && E.hp > 0) {
+      var g = Math.min(E.regen, E.maxHp - E.hp);
+      if (g > 0) { E.hp += g; num('+' + g, 'e', '#8ee6a6'); log($('log').textContent + ' ' + E.n + ': ' + REGEN[0]); }
+    }
+    updateUI();
+  }
+  function hurtHero(d) {
+    if (P.guard) d = Math.round(d * P.gf);
+    P.hp = Math.max(0, P.hp - d); fx.hHit = 0.35; num('-' + d, 'h', '#ff8a7a'); sfx(200, 70, 0.25, 'sawtooth', 0.06); updateUI();
+  }
+
+  async function act(kind) {
+    if (busy) return; busy = true; var d;
+    fx.hAtk = 0.3;
+    if (kind === 'basic') {
+      d = P.atk + rnd(0, 3);
+      if (P.crit && Math.random() < P.crit) { d *= 2; log('Luce perfetta! Colpo critico.'); } else log('Sferri un attacco.');
+      P.en = Math.min(P.maxEn, P.en + 1); await wait(350); hurtEnemy(d);
+    } else if (kind === 'tech') {
+      P.en -= 2; updateUI();
+      var ok = await ask(nextQ());
+      if (ok) { d = Math.round(P.atk * 2.2) + rnd(0, 3); log('Tecnica riuscita!'); } else { d = Math.max(2, Math.round(P.atk * 0.4)); log('Hai sbagliato: il Prof. Malato ride, «' + lastLine + '»'); }
+      fx.hAtk = 0.3; await wait(300); hurtEnemy(d);
+    } else if (kind === 'guard') {
+      P.guard = true; P.en = Math.min(P.maxEn, P.en + 1); log('Ti ripari: in questo turno subirai metà dei danni.'); sfx(300, 400, 0.15, 'triangle', 0.04); updateUI();
+    } else if (kind === 'heal') {
+      P.en -= 3; var hv = Math.round((20 + P.healBonus) * P.heal); P.hp = Math.min(P.maxHp, P.hp + hv); num('+' + hv, 'h', '#8ee6a6');
+      log('Ti curi.'); sfx(500, 900, 0.3, 'triangle', 0.06); updateUI();
+    }
+    panel([]);
+    await wait(650);
+    if (E.hp <= 0) return winFight();
+    await enemyTurn();
+    if (P.hp <= 0) return endRun(false);
+    busy = false; updateUI(); showActions();
+  }
+
+  async function enemyTurn() {
+    var m = E.moves[E.i % E.moves.length];
+    log(E.n + ': ' + m.t + '!'); fx.eAtk = 0.3; await wait(500);
+    if (m.k === 'atk' || m.k === 'heavy') hurtHero(m.v);
+    else if (m.k === 'drain') { P.en = Math.max(0, P.en - m.v); hurtHero(4); }
+    else if (m.k === 'heal') { E.hp = Math.min(E.maxHp, E.hp + m.v); num('+' + m.v, 'e', '#8ee6a6'); sfx(500, 800, 0.25, 'triangle', 0.05); }
+    E.i++; P.guard = false; updateUI(); await wait(550);
+  }
+
+  async function winFight() {
+    log('Hai sconfitto ' + E.n + '!'); sfx(520, 1040, 0.5, 'triangle', 0.07); updateUI();
+    await wait(1000);
+    if (enc === ENEMIES.length - 1) return endRun(true);
+    P.hp = Math.min(P.maxHp, P.hp + 10); P.en = P.maxEn; showTaunt();
+  }
+
+  async function showTaunt() {
+    var q = 'Pensavi di avermi battuto, ma le ferite le rigenero in post.';
+    E.ko = true; E.hp = 0; updateUI(); $('ecard').hidden = true; panel([]); log('');
+    sfx(300, 80, 0.6, 'sawtooth', 0.05);
+    await wait(2000);
+    E.ko = false; E.hp = E.maxHp; E.mask = enc + 1; num('Rigenerato!', 'e', '#8ee6a6'); sfx(300, 900, 0.5, 'triangle', 0.06);
+    var WHY = ['', '(Dietro la maschera c’è sempre il Prof. Malato: è finito il budget per pagare altri cattivi.)',
+      '(È sempre il Prof. Malato: niente soldi per gli attori, e il muto costa meno.)',
+      '(È sempre lui: gli effetti speciali veri costavano troppo.)',
+      '(È sempre lui: con poco budget, il Prof. Malato dà sfogo ai suoi desideri più reconditi.)',
+      '(È sempre lui: il supereroe vero chiedeva troppo di cachet.)'];
+    q += ' ' + WHY[enc + 1];
+    log(q); shout(q, 9000);
+    panel([btn('Avanti', '', showReward, 'go')]);
+  }
+
+  function showReward() {
+    log('');
+    var picks = shuffle(POOL).slice(0, 3), nodes = [h('p', 'big', 'Hai battuto il Prof. Malato!'),
+      h('p', 't', 'Quadro ' + (enc + 1) + ' di ' + ENEMIES.length + ' superato. Scegli un premio per il prossimo quadro:')];
+    picks.forEach(function (p) {
+      nodes.push(btn(p.n, p.d, function () { p.f(); enc++; startFight(); }));
+    });
+    nodes.push(h('p', 't', 'Prima di ripartire recuperi anche 10 punti vita e tutta l’energia.'));
+    panel(nodes);
+  }
+
+  function endRun(win) {
+    busy = true; $('ecard').hidden = true; if (win && E) E.ko = true;
+    if (!win) { shout('Hasta la vista, studente! Ah ah ah!', 8000); laugh(); }
+    log(win ? 'Il Prof. Malato è a terra. Il film esce senza tagli!' : 'Il set è sciolto. Ma ogni regista riprova.');
+    sfx(win ? 520 : 150, win ? 1040 : 60, 0.6, win ? 'triangle' : 'sawtooth', 0.07);
+    panel([h('p', 'big', win ? 'Hai vinto il festival!' : 'Fine delle riprese'),
+      h('p', 't', win ? 'Hai sconfitto tutti i nemici del set, compreso il Prof. Malato.' : 'Sei arrivato alla scena ' + (enc + 1) + ' di ' + ENEMIES.length + '.'),
+      btn('Gioca ancora', 'Scegli di nuovo il tuo ruolo.', showStart, 'go')]);
+    updateUI();
+  }
+
+  /* ---------- scena ---------- */
+  function rr(x, y, w, hh, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + hh, r); ctx.arcTo(x + w, y + hh, x, y + hh, r); ctx.arcTo(x, y + hh, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+  function circ(x, y, r) { ctx.beginPath(); ctx.arc(x, y, r, 0, 6.2832); }
+  var T = 0;
+
+  function drawHero(x, y) {
+    var c = P ? P.cls : (preview || CLASSES[0]), bob = Math.sin(T * 3) * 2, sx = fx.hHit > 0 && !RM ? (Math.random() - 0.5) * 8 : 0;
+    ctx.save(); ctx.translate(x + sx + fx.hAtk * 70, y + bob);
+    ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.ellipse(0, 2 - bob, 22, 5, 0, 0, 6.2832); ctx.fill();
+    ctx.fillStyle = '#1a1a24'; ctx.fillRect(-10, -22, 7, 22); ctx.fillRect(3, -22, 7, 22);
+    ctx.fillStyle = c.col; rr(-14, -62, 28, 42, 6); ctx.fill();
+    ctx.fillStyle = '#e8c9a0'; circ(0, -74, 12); ctx.fill();
+    ctx.fillStyle = '#111'; circ(4, -76, 1.8); ctx.fill();
+    if (c.id === 'reg') {
+      ctx.fillStyle = '#15151c'; ctx.beginPath(); ctx.ellipse(-1, -85, 15, 5, 0, 0, 6.2832); ctx.fill(); circ(-1, -88, 8); ctx.fill();
+      ctx.fillStyle = '#e3a82b'; ctx.beginPath(); ctx.moveTo(14, -48); ctx.lineTo(36, -60); ctx.lineTo(36, -36); ctx.closePath(); ctx.fill();
+    } else if (c.id === 'dop') {
+      ctx.fillStyle = '#15151c'; ctx.fillRect(-12, -88, 24, 7); ctx.fillRect(2, -83, 18, 3);
+      ctx.fillStyle = '#2a2f3a'; ctx.fillRect(12, -58, 24, 16); ctx.fillStyle = '#e3a82b'; ctx.fillRect(36, -54, 5, 8);
+      circ(18, -62, 5); ctx.fillStyle = '#8a93a8'; ctx.fill(); circ(29, -62, 5); ctx.fill();
+    } else {
+      ctx.strokeStyle = '#111'; ctx.lineWidth = 2; circ(-3, -76, 4); ctx.stroke(); circ(6, -76, 4); ctx.stroke();
+      ctx.fillStyle = '#f1e4c8'; ctx.save(); ctx.rotate(-0.2); ctx.fillRect(-14, -60, 7, 40); ctx.restore();
+      ctx.strokeStyle = '#d7dbe3'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(16, -40); ctx.lineTo(36, -62); ctx.moveTo(36, -40); ctx.lineTo(16, -62); ctx.stroke();
+    }
+    if (fx.hHit > 0) { ctx.globalAlpha = 0.5; ctx.fillStyle = '#ff6a5a'; rr(-14, -62, 28, 42, 6); ctx.fill(); }
+    ctx.restore();
+  }
+
+  function drawMask(k) {
+    var wob = Math.sin(T * 3) * 0.6;
+    ctx.save(); ctx.translate(0, wob); ctx.lineWidth = 1.2; ctx.strokeStyle = '#1a1a1a';
+    function oval(rx, ry, c) { ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(0, 0, rx, ry, 0, 0, 6.2832); ctx.fill(); ctx.stroke(); }
+    if (k === 1) {
+      ctx.fillStyle = '#1f7a42'; [[-11, -14, -14, -26], [0, -18, 0, -30], [11, -14, 14, -26]].forEach(function (p) { ctx.beginPath(); ctx.moveTo(p[0] - 4, p[1]); ctx.lineTo(p[2], p[3]); ctx.lineTo(p[0] + 4, p[1]); ctx.closePath(); ctx.fill(); ctx.stroke(); });
+      oval(18, 20, '#2f9e5a');
+      ctx.fillStyle = '#ffd23c'; circ(-8, -6, 4.5); ctx.fill(); ctx.stroke(); circ(8, -6, 4.5); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#111'; ctx.fillRect(-8.6, -9.5, 1.4, 7); ctx.fillRect(7.2, -9.5, 1.4, 7);
+      ctx.fillStyle = '#3fb36b'; ctx.beginPath(); ctx.ellipse(0, 8, 13, 9, 0, 0, 6.2832); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#143d24'; circ(-4, 5, 1.6); ctx.fill(); circ(4, 5, 1.6); ctx.fill();
+      ctx.fillStyle = '#fff'; [-7, 7].forEach(function (fx2) { ctx.beginPath(); ctx.moveTo(fx2 - 2.5, 14); ctx.lineTo(fx2, 20); ctx.lineTo(fx2 + 2.5, 14); ctx.closePath(); ctx.fill(); ctx.stroke(); });
+    } else if (k === 2) {
+      ctx.fillStyle = '#111'; circ(-19, -7, 5); ctx.fill(); circ(19, -7, 5); ctx.fill();
+      oval(17, 20, '#f4efe4');
+      ctx.fillStyle = '#111'; ctx.beginPath(); ctx.moveTo(-14, -9); ctx.quadraticCurveTo(-8, -18, -2, -9); ctx.lineTo(-3, -7); ctx.quadraticCurveTo(-8, -13, -13, -6); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(14, -9); ctx.quadraticCurveTo(8, -18, 2, -9); ctx.lineTo(3, -7); ctx.quadraticCurveTo(8, -13, 13, -6); ctx.fill();
+      ctx.fillStyle = '#111'; circ(-6, -3, 2.2); ctx.fill(); circ(6, -3, 2.2); ctx.fill();
+      ctx.fillRect(-5.5, 6, 11, 3.2);
+      ctx.fillStyle = '#111'; ctx.beginPath(); ctx.ellipse(0, -17, 21, 4, 0, 0, 6.2832); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(-12, -17); ctx.quadraticCurveTo(-13, -34, 0, -34); ctx.quadraticCurveTo(13, -34, 12, -17); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#444'; ctx.fillRect(-12, -22, 24, 2.5);
+      ctx.strokeStyle = '#b5382a'; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.moveTo(-5, 13); ctx.quadraticCurveTo(0, 17, 5, 13); ctx.stroke();
+      ctx.fillStyle = 'rgba(224,90,90,.55)'; circ(-11, 5, 3.2); ctx.fill(); circ(11, 5, 3.2); ctx.fill();
+    } else if (k === 3) {
+      oval(15, 21, '#9ad17a');
+      ctx.fillStyle = '#0b0b10'; [-1, 1].forEach(function (d) { ctx.beginPath(); ctx.moveTo(d * 3, -9); ctx.quadraticCurveTo(d * 17, -10, d * 13, 3); ctx.quadraticCurveTo(d * 4, 0, d * 3, -9); ctx.fill(); });
+      ctx.fillStyle = 'rgba(255,255,255,.7)'; circ(-9, -5, 1.5); ctx.fill(); circ(9, -5, 1.5); ctx.fill();
+      ctx.fillStyle = '#5a8a43'; circ(-1.5, 7, 1); ctx.fill(); circ(1.5, 7, 1); ctx.fill();
+      ctx.strokeStyle = '#3a5a2a'; ctx.beginPath(); ctx.moveTo(-4, 14); ctx.lineTo(4, 14); ctx.stroke();
+    } else if (k === 4) {
+      ctx.fillStyle = '#4a2f22'; circ(0, -24, 7); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#ff7eb6'; ctx.beginPath(); ctx.moveTo(0, -18); ctx.lineTo(-9, -22); ctx.lineTo(-9, -14); ctx.closePath(); ctx.fill(); ctx.beginPath(); ctx.moveTo(0, -18); ctx.lineTo(9, -22); ctx.lineTo(9, -14); ctx.closePath(); ctx.fill();
+      oval(15, 20, '#f6d3c8');
+      ctx.fillStyle = '#4a2f22'; ctx.beginPath(); ctx.ellipse(0, -13, 15, 8, 0, Math.PI, 6.2832); ctx.fill();
+      ctx.strokeStyle = '#1a1a1a'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(-6, -3, 3.5, 0.2, 2.9); ctx.stroke(); ctx.beginPath(); ctx.arc(6, -3, 3.5, 0.2, 2.9); ctx.stroke();
+      ctx.lineWidth = 1; [[-10, -4, -12, -7], [-8, -2, -11, -3], [10, -4, 12, -7], [8, -2, 11, -3]].forEach(function (l) { ctx.beginPath(); ctx.moveTo(l[0], l[1]); ctx.lineTo(l[2], l[3]); ctx.stroke(); });
+      ctx.fillStyle = 'rgba(255,100,140,.5)'; circ(-10, 5, 3.4); ctx.fill(); circ(10, 5, 3.4); ctx.fill();
+      ctx.fillStyle = '#d0213f'; ctx.beginPath(); ctx.moveTo(-4, 11); ctx.quadraticCurveTo(0, 8, 4, 11); ctx.quadraticCurveTo(0, 16, -4, 11); ctx.fill();
+    } else if (k === 5) {
+      oval(17, 20, '#2450c8');
+      ctx.fillStyle = '#fff'; [-1, 1].forEach(function (d) { ctx.beginPath(); ctx.moveTo(d * 3, -2); ctx.quadraticCurveTo(d * 10, -10, d * 16, -7); ctx.quadraticCurveTo(d * 12, 1, d * 3, -2); ctx.fill(); ctx.stroke(); });
+      ctx.fillStyle = '#111'; circ(-8, -5, 1.8); ctx.fill(); circ(8, -5, 1.8); ctx.fill();
+      ctx.fillStyle = '#e8402a'; ctx.beginPath(); for (var sj = 0; sj < 10; sj++) { var an2 = -1.5708 + sj * 0.6283, r3 = sj % 2 ? 2.8 : 6.5; ctx.lineTo(Math.cos(an2) * r3, 11 + Math.sin(an2) * r3); } ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#e8402a'; ctx.fillRect(-17, 15, 34, 3);
+    }
+    ctx.restore();
+  }
+
+  function drawEnemy(x, y) {
+    var a = E ? E.art : 'critic', bob = (E && E.ko) ? 0 : Math.sin(T * 2.5 + 1) * 3, s = E && E.boss ? 1.25 : 1;
+    var sx = fx.eHit > 0 && !RM ? (Math.random() - 0.5) * 8 : 0;
+    ctx.save(); ctx.translate(x + sx - fx.eAtk * 70, y + bob); ctx.scale(s, s);
+    if (E && E.ko) { ctx.translate(30, -20); ctx.rotate(-1.45); }
+    ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.ellipse(0, 2 - bob, 30, 6, 0, 0, 6.2832); ctx.fill();
+    var skin = '#e0b894';
+    if (a === 'critic') {
+      ctx.fillStyle = '#1a1a24'; ctx.fillRect(-10, -22, 7, 22); ctx.fillRect(3, -22, 7, 22);
+      ctx.fillStyle = '#2b2b36'; rr(-18, -68, 36, 48, 6); ctx.fill();
+      ctx.fillStyle = skin; circ(0, -82, 13); ctx.fill();
+      ctx.strokeStyle = '#111'; ctx.lineWidth = 2; circ(-6, -84, 4.5); ctx.stroke(); circ(6, -84, 4.5); ctx.stroke(); ctx.beginPath(); ctx.moveTo(-1.5, -84); ctx.lineTo(1.5, -84); ctx.moveTo(-11, -91); ctx.lineTo(-2, -88); ctx.moveTo(11, -91); ctx.lineTo(2, -88); ctx.moveTo(-5, -74); ctx.quadraticCurveTo(0, -78, 5, -74); ctx.stroke();
+      ctx.fillStyle = '#f1e4c8'; rr(-82, -142, 62, 28, 8); ctx.fill(); ctx.beginPath(); ctx.moveTo(-34, -114); ctx.lineTo(-24, -104); ctx.lineTo(-24, -114); ctx.fill();
+      ctx.fillStyle = '#b5382a'; ctx.font = 'bold 15px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('1 su 5', -51, -123);
+    } else if (a === 'prod') {
+      ctx.fillStyle = '#1a1a24'; ctx.fillRect(-16, -16, 10, 16); ctx.fillRect(6, -16, 10, 16);
+      ctx.fillStyle = '#6b4a2b'; circ(0, -46, 34); ctx.fill();
+      ctx.fillStyle = skin; circ(0, -92, 15); ctx.fill();
+      ctx.fillStyle = '#15151c'; ctx.fillRect(-11, -124, 22, 18); ctx.fillRect(-18, -108, 36, 4);
+      ctx.fillStyle = '#111'; circ(-5, -94, 2); ctx.fill(); circ(5, -94, 2); ctx.fill();
+      ctx.fillStyle = '#a0522d'; ctx.fillRect(8, -88, 18, 4); ctx.fillStyle = '#ff9a3c'; circ(27, -86, 3); ctx.fill();
+      ctx.fillStyle = '#f1e4c8'; ctx.font = 'bold 30px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('$', 0, -36);
+    } else if (a === 'block') {
+      ctx.fillStyle = '#1a1a24'; ctx.fillRect(-14, -16, 8, 16); ctx.fillRect(6, -16, 8, 16);
+      ctx.fillStyle = '#efe3c2'; rr(-32, -108, 64, 94, 4); ctx.fill();
+      ctx.strokeStyle = 'rgba(0,0,0,.18)'; ctx.lineWidth = 1; for (var i = 0; i < 5; i++) { ctx.beginPath(); ctx.moveTo(-24, -40 + i * 7); ctx.lineTo(24, -40 + i * 7); ctx.stroke(); }
+      ctx.strokeStyle = '#111'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(-20, -86); ctx.lineTo(-6, -78); ctx.moveTo(20, -86); ctx.lineTo(6, -78); ctx.stroke();
+      ctx.fillStyle = '#111'; circ(-11, -72, 3.5); ctx.fill(); circ(11, -72, 3.5); ctx.fill();
+      ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-12, -56); ctx.lineTo(-6, -60); ctx.lineTo(0, -56); ctx.lineTo(6, -60); ctx.lineTo(12, -56); ctx.stroke();
+      ctx.strokeStyle = '#b5382a'; ctx.beginPath(); ctx.moveTo(-26, -100); ctx.lineTo(10, -94); ctx.lineTo(-20, -90); ctx.lineTo(22, -102); ctx.stroke();
+    } else if (a === 'cut') {
+      var open = 0.28 + Math.sin(T * 4) * 0.18;
+      ctx.translate(0, -62);
+      [-1, 1].forEach(function (sg) {
+        ctx.save(); ctx.rotate(sg * open); ctx.fillStyle = '#c9ced6';
+        ctx.beginPath(); ctx.moveTo(-5, 0); ctx.lineTo(5, 0); ctx.lineTo(0, -62); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = '#e3a82b'; ctx.lineWidth = 5; circ(sg * 8, 34, 11); ctx.stroke(); ctx.restore();
+      });
+      ctx.fillStyle = '#fff'; circ(-5, -2, 6); ctx.fill(); circ(7, -2, 6); ctx.fill(); ctx.fillStyle = '#111'; circ(-4, -1, 2.6); ctx.fill(); circ(8, -1, 2.6); ctx.fill();
+    } else if (a === 'devil') {
+      var tw = Math.sin(T * 4) * 5, dev = !E.mask;
+      if (E.mask === 4 && !E.ko) ctx.rotate(Math.sin(T * 2.2) * 0.07);
+      if (dev) {
+      ctx.strokeStyle = '#c0201a'; ctx.lineWidth = 5; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(18, -34); ctx.bezierCurveTo(54, -30, 56, -66, 36, -80 + tw); ctx.stroke();
+      ctx.fillStyle = '#c0201a'; ctx.beginPath(); ctx.moveTo(27, -78 + tw); ctx.lineTo(45, -78 + tw); ctx.lineTo(36, -96 + tw); ctx.closePath(); ctx.fill();
+      }
+      ctx.fillStyle = '#1a1a24'; ctx.fillRect(-12, -24, 9, 24); ctx.fillRect(3, -24, 9, 24);
+      ctx.fillStyle = '#1a1a24'; ctx.fillRect(-15, -30, 30, 10);
+      ctx.strokeStyle = '#e0b894'; ctx.lineWidth = 6; ctx.lineCap = 'round';
+      var dance = E.mask === 4 && !E.ko;
+      ctx.beginPath();
+      if (dance) { ctx.moveTo(-21, -68); ctx.quadraticCurveTo(-36, -102, -8, -125); ctx.moveTo(21, -68); ctx.quadraticCurveTo(36, -102, 8, -125); }
+      else { ctx.moveTo(-21, -66); ctx.lineTo(-29, -46); ctx.moveTo(21, -66); ctx.lineTo(29, -46); }
+      ctx.stroke();
+      if (dance) { ctx.fillStyle = '#e0b894'; circ(-7, -125, 4.4); ctx.fill(); circ(7, -125, 4.4); ctx.fill(); }
+      ctx.fillStyle = '#7a1424'; ctx.beginPath(); ctx.moveTo(-20, -72); ctx.lineTo(20, -72); ctx.quadraticCurveTo(25, -52, 25, -42); ctx.quadraticCurveTo(25, -26, 0, -24); ctx.quadraticCurveTo(-25, -26, -25, -42); ctx.quadraticCurveTo(-25, -52, -20, -72); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,.14)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(0, -42, 19, 0.35, Math.PI - 0.35); ctx.stroke();
+      ctx.fillStyle = '#7a1424'; ctx.fillRect(-27, -70, 10, 11); ctx.fillRect(17, -70, 10, 11);
+      ctx.fillStyle = '#e8d8b4'; ctx.font = 'bold 9px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('CIAK', 0, -58);
+      if (dev) {
+      ctx.strokeStyle = '#5a4630'; ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(-31, -22); ctx.lineTo(-36, -100); ctx.stroke();
+      ctx.strokeStyle = '#d3d8e0'; ctx.lineWidth = 2.6; ctx.beginPath(); ctx.moveTo(-45, -116); ctx.quadraticCurveTo(-45, -101, -36, -101); ctx.quadraticCurveTo(-27, -101, -27, -116); ctx.moveTo(-36, -101); ctx.lineTo(-36, -121); ctx.stroke();
+      ctx.fillStyle = '#d3d8e0'; [[-45, -116], [-36, -121], [-27, -116]].forEach(function (p) { ctx.beginPath(); ctx.moveTo(p[0] - 2.6, p[1]); ctx.lineTo(p[0] + 2.6, p[1]); ctx.lineTo(p[0], p[1] - 7); ctx.closePath(); ctx.fill(); });
+      }
+      if (!dance) { ctx.fillStyle = '#e0b894'; circ(-30, -46, 4.6); ctx.fill(); }
+      ctx.fillStyle = '#e0b894'; circ(0, -86, 14); ctx.fill();
+      ctx.fillStyle = '#5f5f66'; ctx.beginPath(); ctx.moveTo(-13.5, -88); ctx.quadraticCurveTo(-15, -103, 0, -102); ctx.quadraticCurveTo(15, -103, 13.5, -88); ctx.quadraticCurveTo(0, -95, -13.5, -88); ctx.closePath(); ctx.fill();
+      if (dev) {
+      [-1, 1].forEach(function (sg) {
+        ctx.save(); ctx.scale(sg, 1);
+        var hg = ctx.createLinearGradient(6, -96, 16, -114); hg.addColorStop(0, '#6e0c0a'); hg.addColorStop(1, '#e0392b');
+        ctx.fillStyle = hg; ctx.beginPath(); ctx.moveTo(3, -97); ctx.quadraticCurveTo(5, -107, 14, -115);
+        ctx.quadraticCurveTo(13, -105, 13.5, -94); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = '#2a0504'; ctx.lineWidth = 1; ctx.stroke();
+        ctx.restore();
+      });
+      }
+      ctx.fillStyle = '#a3a3a8'; ctx.beginPath(); ctx.moveTo(-13.5, -83); ctx.quadraticCurveTo(-15, -67, 0, -67); ctx.quadraticCurveTo(15, -67, 13.5, -83); ctx.quadraticCurveTo(0, -76, -13.5, -83); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = '#111'; ctx.lineWidth = 2; circ(-6, -87, 5); ctx.stroke(); circ(6, -87, 5); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-1, -87); ctx.lineTo(1, -87); ctx.moveTo(-12, -93); ctx.lineTo(-3, -92.5); ctx.moveTo(12, -93); ctx.lineTo(3, -92.5); ctx.stroke();
+      ctx.fillStyle = '#111'; circ(-6, -87, 1.6); ctx.fill(); circ(6, -87, 1.6); ctx.fill();
+      if (E.ko) { ctx.strokeStyle = '#111'; ctx.lineWidth = 2; ctx.beginPath(); [-6, 6].forEach(function (ex) { ctx.moveTo(ex - 3, -90); ctx.lineTo(ex + 3, -84); ctx.moveTo(ex + 3, -90); ctx.lineTo(ex - 3, -84); }); ctx.stroke(); }
+      ctx.fillStyle = '#fff'; ctx.strokeStyle = '#3a1a14'; ctx.lineWidth = 0.8;
+      [-2.7, 0.1].forEach(function (bx) { rr(bx, -79.2, 2.6, 5.6, 1.1); ctx.fill(); ctx.stroke(); });
+      ctx.strokeStyle = '#2a1a14'; ctx.lineWidth = 1.4; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(-5.5, -80.5); ctx.quadraticCurveTo(0, -77.5, 5.5, -80.5); ctx.stroke();
+      ctx.lineWidth = 1.1; ctx.beginPath(); ctx.arc(-7, -81.5, 1.4, 1.2, 3.6); ctx.stroke(); ctx.beginPath(); ctx.arc(7, -81.5, 1.4, -0.5, 1.95); ctx.stroke();
+      if (E.mask && !E.ko) { ctx.save(); ctx.translate(0, -88); ctx.scale(1.05, 1.05); drawMask(E.mask); ctx.restore(); }
+      if (E.mask === 4 && !E.ko) {
+        var sw = Math.sin(T * 5) * 1.5;
+        ctx.strokeStyle = '#c2467f'; ctx.lineWidth = 1;
+        [['#ff9ccb', 31, 8], ['#ffb3d9', 27, 7], ['#ff8bc2', 23, 6]].forEach(function (L, li2) {
+          ctx.fillStyle = L[0]; ctx.beginPath(); ctx.ellipse(sw * (li2 - 1), -34 + li2 * -2, L[1], L[2], 0, 0, 6.2832); ctx.fill(); ctx.stroke();
+        });
+        ctx.fillStyle = '#ff6fb0'; ctx.fillRect(-14, -50, 28, 4);
+      }
+      ctx.textAlign = 'center';
+      if (E.cos === 'critic') {
+        ctx.fillStyle = '#f1e4c8'; rr(-92, -128, 58, 24, 8); ctx.fill(); ctx.beginPath(); ctx.moveTo(-46, -104); ctx.lineTo(-38, -96); ctx.lineTo(-36, -104); ctx.fill();
+        ctx.fillStyle = '#b5382a'; ctx.font = 'bold 14px sans-serif'; ctx.fillText('1 su 5', -63, -111);
+      } else if (E.cos === 'prod') {
+        ctx.fillStyle = '#f1e4c8'; ctx.font = 'bold 28px sans-serif'; ctx.fillText('$', 0, -36);
+        ctx.fillStyle = '#a0522d'; ctx.fillRect(8, -80, 18, 4); ctx.fillStyle = '#ff9a3c'; circ(27, -78, 3); ctx.fill();
+      } else if (E.cos === 'block') {
+        ctx.fillStyle = '#efe3c2'; rr(24, -64, 30, 40, 3); ctx.fill(); ctx.strokeStyle = 'rgba(0,0,0,.25)'; ctx.lineWidth = 1;
+        for (var li = 0; li < 4; li++) { ctx.beginPath(); ctx.moveTo(28, -54 + li * 8); ctx.lineTo(50, -54 + li * 8); ctx.stroke(); }
+      } else if (E.cos === 'cut') {
+        ctx.strokeStyle = '#c9ced6'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(22, -50); ctx.lineTo(46, -82); ctx.moveTo(22, -82); ctx.lineTo(46, -50); ctx.stroke();
+        ctx.strokeStyle = '#e3a82b'; ctx.lineWidth = 3; circ(20, -44, 5); ctx.stroke(); circ(20, -88, 5); ctx.stroke();
+      } else if (E.cos === 'censor') {
+        ctx.fillStyle = '#b5382a'; circ(34, -42, 16); ctx.fill(); ctx.fillStyle = '#f1e4c8'; ctx.font = 'bold 13px sans-serif'; ctx.fillText('NO', 34, -38);
+      }
+    } else {
+      ctx.fillStyle = '#0c0c12'; ctx.fillRect(-12, -26, 9, 26); ctx.fillRect(3, -26, 9, 26);
+      ctx.fillStyle = '#15151c'; rr(-22, -104, 44, 82, 6); ctx.fill();
+      ctx.fillStyle = skin; circ(0, -118, 14); ctx.fill();
+      ctx.fillStyle = '#000'; ctx.fillRect(-15, -123, 30, 8);
+      ctx.fillStyle = '#15151c'; ctx.fillRect(-16, -136, 32, 8);
+      ctx.fillStyle = '#b5382a'; circ(-44, -66, 24); ctx.fill(); ctx.strokeStyle = '#f1e4c8'; ctx.lineWidth = 3; circ(-44, -66, 19); ctx.stroke();
+      ctx.fillStyle = '#f1e4c8'; ctx.font = 'bold 15px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('NO', -44, -61);
+      ctx.fillStyle = '#b5382a'; ctx.fillRect(-22, -64, 8, 6);
+    }
+    if (fx.eHit > 0) { ctx.globalAlpha = 0.35; ctx.fillStyle = '#fff'; ctx.fillRect(-40, -140, 80, 140); }
+    ctx.restore();
+  }
+
+  function drawScene() {
+    var g = ctx.createLinearGradient(0, 0, 0, 200); g.addColorStop(0, '#1a1f3a'); g.addColorStop(1, '#2a2236');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, 360, 200);
+    ctx.fillStyle = 'rgba(255,230,160,.07)';
+    ctx.beginPath(); ctx.moveTo(70, 0); ctx.lineTo(30, 175); ctx.lineTo(150, 175); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(290, 0); ctx.lineTo(240, 175); ctx.lineTo(340, 175); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#3a2a2f'; ctx.fillRect(0, 172, 360, 28);
+    ctx.strokeStyle = 'rgba(0,0,0,.35)'; ctx.lineWidth = 1; for (var x = 0; x < 360; x += 36) { ctx.beginPath(); ctx.moveTo(x, 172); ctx.lineTo(x - 14, 200); ctx.stroke(); }
+    ctx.fillStyle = '#6b1a2a'; ctx.fillRect(0, 0, 26, 175); ctx.fillRect(334, 0, 26, 175);
+    for (var i = 0; i < 4; i++) { ctx.fillStyle = 'rgba(0,0,0,' + (0.15 + 0.1 * (i % 2)) + ')'; ctx.fillRect(i * 6 + 1, 0, 3, 175); ctx.fillRect(334 + i * 6 + 1, 0, 3, 175); }
+    ctx.fillStyle = '#e3a82b'; ctx.fillRect(0, 0, 360, 4);
+    drawHero(90, 170);
+    if (E && (E.hp > 0 || E.ko)) drawEnemy(272, 170);
+    if (say && E && !E.ko) {
+      ctx.font = 'bold 13px "Alegreya Sans", sans-serif'; ctx.textAlign = 'center';
+      var words = say.txt.split(' '), lines = [], cur = '';
+      words.forEach(function (w) { var t = cur ? cur + ' ' + w : w; if (ctx.measureText(t).width > 148 && cur) { lines.push(cur); cur = w; } else cur = t; });
+      lines.push(cur);
+      var bh = 14 + lines.length * 16, bx = 22, bw = 166;
+      ctx.fillStyle = '#f1e4c8'; rr(bx, 8, bw, bh, 10); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(160, 8 + bh - 1); ctx.lineTo(194, 8 + bh + 12); ctx.lineTo(176, 8 + bh - 1); ctx.fill();
+      ctx.fillStyle = '#8a1f1a'; lines.forEach(function (l, n) { ctx.fillText(l, bx + bw / 2, 8 + 19 + n * 16); });
+    }
+    if (E && E.ko) {
+      ctx.fillStyle = '#ffd97a';
+      for (var si = 0; si < 3; si++) {
+        var sa = T * 3 + si * 2.1, sx0 = 203 + Math.cos(sa) * 22, sy0 = 104 + Math.sin(sa) * 7;
+        ctx.beginPath();
+        for (var pi = 0; pi < 10; pi++) { var pa = -1.5708 + pi * 0.6283, pr = pi % 2 ? 2.6 : 6; ctx.lineTo(sx0 + Math.cos(pa) * pr, sy0 + Math.sin(pa) * pr); }
+        ctx.closePath(); ctx.fill();
+      }
+    }
+    ctx.textAlign = 'center';
+    for (var n = nums.length - 1; n >= 0; n--) {
+      var q = nums[n]; q.t += 0.016; if (q.t > 1) { nums.splice(n, 1); continue; }
+      ctx.globalAlpha = 1 - q.t; ctx.font = '900 24px "Cinzel Decorative", Georgia, serif'; ctx.lineWidth = 4; ctx.strokeStyle = '#0d1220';
+      ctx.strokeText(q.txt, q.x, q.y - q.t * 40); ctx.fillStyle = q.col; ctx.fillText(q.txt, q.x, q.y - q.t * 40); ctx.globalAlpha = 1;
+    }
+  }
+
+  function frame(now) {
+    requestAnimationFrame(frame); T = now / 1000;
+    if (say) { say.t -= 0.016; if (say.t <= 0) say = null; }
+    ['hHit', 'eHit', 'hAtk', 'eAtk'].forEach(function (k) { if (fx[k] > 0) fx[k] = Math.max(0, fx[k] - 0.016); });
+    var dpr = Math.min(window.devicePixelRatio || 1, 2), w = cv.clientWidth;
+    if (w && cv.width !== Math.round(w * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(w * dpr * 200 / 360); }
+    ctx.setTransform(cv.width / 360, 0, 0, cv.width / 360, 0, 0); drawScene();
+  }
+
+  showStart(); requestAnimationFrame(frame);
+})();
+</script>
+
+</body></html>
