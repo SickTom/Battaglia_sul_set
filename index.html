@@ -1,6 +1,6 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Battaglia sul set</title>
-<meta name="claude:search" content="Gioco di ruolo a turni da telefono a tema cinema. Si sceglie un ruolo (regista, direttore della fotografia, montatore), si affronta in sei quadri il Prof. Malato, docente diavolo con corna, occhiali, capelli corti, coda, barba grigia, e si usano attacchi, difesa e cure. Le tecniche speciali funzionano rispondendo a domande su inquadrature, storia e mestieri del cinema. Dopo ogni scena si sceglie un potenziamento. RPG didattico.">
+<meta name="claude:search" content="Gioco di ruolo a turni da telefono a tema cinema. Si sceglie un ruolo (regista, direttore della fotografia, montatore), si affronta in dieci quadri il Prof. Malato, docente diavolo con corna, occhiali, capelli corti, coda, barba grigia, e si usano attacchi, difesa e cure. Le tecniche speciali funzionano rispondendo a domande su inquadrature, storia e mestieri del cinema. Dopo ogni scena si sceglie un potenziamento. RPG didattico.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;700&family=Cinzel+Decorative:wght@700;900&display=swap">
 <style>
@@ -110,18 +110,26 @@ p.t { margin: 0; color: var(--muted); }
     { id: 'mon', n: 'Montatore', d: 'Resiste di più e si cura meglio.', hp: 105, en: 6, atk: 8, crit: 0, heal: 1.5, gf: 0.35, col: '#8e5ac8' }
   ];
   var ENEMIES = [
-    { n: 'Il Prof. Malato', art: 'devil', boss: true, hp: 45, f: 'Il docente della materia ti aspetta in cattedra.',
+    { n: 'Il Prof. Malato', art: 'devil', boss: true, hp: 50, f: 'Il docente della materia ti aspetta in cattedra.',
       moves: [{ k: 'atk', v: 7, t: 'Interrogazione' }, { k: 'atk', v: 7, t: 'Ti mette 2 per antipatia' }, { k: 'heavy', v: 14, t: 'Voto in rosso' }] },
-    { n: 'Il Prof. Malato', art: 'devil', boss: true, hp: 60, f: 'Stavolta ha preparato una verifica a sorpresa.',
+    { n: 'Il Prof. Malato', art: 'devil', boss: true, hp: 62, f: 'Stavolta ha preparato una verifica a sorpresa.',
       moves: [{ k: 'atk', v: 8, t: 'Nota sul registro' }, { k: 'drain', v: 2, t: 'Ti toglie la ricreazione' }, { k: 'heavy', v: 15, t: 'Verifica fatta fare al collega di sostegno' }] },
-    { n: 'Il Prof. Malato', art: 'devil', boss: true, hp: 75, f: 'Ti fissa e aspetta che tu risponda.',
-      moves: [{ k: 'atk', v: 9, t: 'Domanda alla lavagna' }, { k: 'heal', v: 12, t: 'Rispiega da capo' }, { k: 'atk', v: 9, t: 'Telefona a tua madre' }, { k: 'heavy', v: 16, t: 'Compito in classe' }] },
-    { n: 'Il Prof. Malato', art: 'devil', boss: true, hp: 90, f: 'Segna tutti gli errori sul registro.',
-      moves: [{ k: 'atk', v: 10, t: 'Rimprovero' }, { k: 'drain', v: 2, t: 'Ti toglie la ricreazione' }, { k: 'atk', v: 10, t: 'Ti fa leggere ad alta voce' }, { k: 'heavy', v: 18, t: 'Debito formativo' }] },
-    { n: 'Il Prof. Malato', art: 'devil', boss: true, hp: 140, f: 'È tornato più severo che mai.',
-      moves: [{ k: 'atk', v: 12, t: 'Interrogazione a sorpresa' }, { k: 'heal', v: 15, t: 'Cancella la lavagna' }, { k: 'heavy', v: 22, t: 'Sospensione' }, { k: 'atk', v: 12, t: 'Ti sposta all’ultimo banco' }] },
-    { n: 'Il Prof. Malato', art: 'devil', boss: true, hp: 150, f: 'È il boss di tutte le scene e questa è la sfida finale.',
-      moves: [{ k: 'atk', v: 13, t: 'Interrogazione a sorpresa' }, { k: 'drain', v: 2, t: 'Ti toglie la ricreazione' }, { k: 'heavy', v: 24, t: 'Verifica il lunedì dopo la gita' }, { k: 'heal', v: 16, t: 'Ride malvagiamente' }, { k: 'atk', v: 13, t: 'Ti dice: «Ho sbagliato a correggere, ti abbasso il voto»' }] }
+    { n: 'Il Prof. Malato', art: 'devil', boss: true, hp: 72, f: 'Ti fissa e aspetta che tu risponda.',
+      moves: [{ k: 'atk', v: 8, t: 'Domanda alla lavagna' }, { k: 'heal', v: 11, t: 'Rispiega da capo' }, { k: 'atk', v: 8, t: 'Telefona a tua madre' }, { k: 'heavy', v: 16, t: 'Compito in classe' }] },
+    { n: 'Il Prof. Malato', art: 'devil', boss: true, hp: 85, f: 'Segna tutti gli errori sul registro.',
+      moves: [{ k: 'atk', v: 9, t: 'Rimprovero' }, { k: 'drain', v: 2, t: 'Ti toglie la ricreazione' }, { k: 'atk', v: 9, t: 'Ti fa leggere ad alta voce' }, { k: 'heavy', v: 17, t: 'Debito formativo' }] },
+    { n: 'Il Prof. Malato', art: 'devil', boss: true, hp: 100, f: 'È tornato più severo che mai.',
+      moves: [{ k: 'atk', v: 10, t: 'Interrogazione a sorpresa' }, { k: 'heal', v: 12, t: 'Cancella la lavagna' }, { k: 'heavy', v: 18, t: 'Sospensione' }, { k: 'atk', v: 10, t: 'Ti sposta all’ultimo banco' }] },
+    { n: 'Il Prof. Malato', art: 'devil', boss: true, hp: 112, f: 'Ha letto tutto il libro e ora vuole sentirlo ripetere.',
+      moves: [{ k: 'atk', v: 10, t: 'Interrogazione sul capitolo' }, { k: 'drain', v: 2, t: 'Ti toglie l’intervallo' }, { k: 'heavy', v: 19, t: 'Verifica sul programma intero' }, { k: 'heal', v: 13, t: 'Ride malvagiamente' }] },
+    { n: 'Il Prof. Malato', art: 'devil', boss: true, hp: 125, f: 'Ha portato gli appunti dell’anno scorso.',
+      moves: [{ k: 'atk', v: 11, t: 'Domanda sulle date' }, { k: 'heavy', v: 20, t: 'Orale di recupero a sorpresa' }, { k: 'heal', v: 13, t: 'Rilegge gli appunti' }, { k: 'atk', v: 11, t: 'Ti chiede la differenza tra due registi' }] },
+    { n: 'Il Prof. Malato', art: 'devil', boss: true, hp: 138, f: 'Non si fida delle risposte a memoria: vuole il perché.',
+      moves: [{ k: 'atk', v: 11, t: 'Domanda: perché?' }, { k: 'drain', v: 2, t: 'Ti toglie anche la pausa pranzo' }, { k: 'heavy', v: 21, t: 'Test a crocette senza aiuti' }, { k: 'heal', v: 14, t: 'Cancella la lavagna' }] },
+    { n: 'Il Prof. Malato', art: 'devil', boss: true, hp: 155, f: 'Il consiglio di classe è tutto dalla sua parte.',
+      moves: [{ k: 'atk', v: 12, t: 'Consiglio di classe' }, { k: 'heal', v: 15, t: 'Ride malvagiamente' }, { k: 'heavy', v: 22, t: 'Bocciatura annunciata' }, { k: 'atk', v: 12, t: 'Nota disciplinare' }] },
+    { n: 'Il Prof. Malato', art: 'devil', boss: true, hp: 185, f: 'È il boss di tutte le scene e questa è la sfida finale: per batterlo bisogna aver studiato.',
+      moves: [{ k: 'atk', v: 12, t: 'Interrogazione a sorpresa' }, { k: 'drain', v: 2, t: 'Ti toglie la ricreazione' }, { k: 'heavy', v: 24, t: 'Verifica il lunedì dopo la gita' }, { k: 'heal', v: 15, t: 'Ride malvagiamente' }, { k: 'atk', v: 12, t: 'Ti dice: «Ho sbagliato a correggere, ti abbasso il voto»' }] }
   ];
   var QS = [
     ['Quanto può durare al massimo un cortometraggio secondo le regole dell’Academy (gli Oscar)?', ['40 minuti, titoli di coda compresi', '10 minuti', '90 minuti'], 'Per l’Academy il cortometraggio dura fino a 40 minuti, titoli di coda inclusi.'],
@@ -153,7 +161,79 @@ p.t { margin: 0; color: var(--muted); }
     ['Quale film del 1939 alterna bianco e nero e Technicolor?', ['Il mago di Oz', 'Casablanca', 'Rebecca'], 'In Il mago di Oz il Kansas è in bianco e nero e Oz è a colori.'],
     ['Chi è la montatrice storica dei film di Martin Scorsese?', ['Thelma Schoonmaker', 'Margaret Booth', 'Anne V. Coates'], 'Schoonmaker ha montato quasi tutti i suoi film dal 1980 e ha vinto tre Oscar.'],
     ['Quale direttore della fotografia italiano ha vinto tre Oscar, tra cui per Apocalypse Now?', ['Vittorio Storaro', 'Giuseppe Rotunno', 'Dante Spinotti'], 'Storaro ha vinto anche per Reds e L’ultimo imperatore.'],
-    ['Chi fondò il movimento Dogma 95 insieme a Thomas Vinterberg?', ['Lars von Trier', 'Ingmar Bergman', 'Carl Theodor Dreyer'], 'Il Dogma 95 vietava luci artificiali, musica aggiunta e set costruiti.']
+    ['Chi fondò il movimento Dogma 95 insieme a Thomas Vinterberg?', ['Lars von Trier', 'Ingmar Bergman', 'Carl Theodor Dreyer'], 'Il Dogma 95 vietava luci artificiali, musica aggiunta e set costruiti.'],
+    ['Come si chiama la classificazione delle inquadrature in base alla distanza tra macchina da presa e soggetto?', ['Scala dei campi e dei piani', 'Regola dei terzi', 'Scala cromatica'], 'I campi (campo lunghissimo, lungo, medio) mostrano lo spazio, i piani (piano americano, medio, primo piano, primissimo piano) mostrano la figura umana.'],
+    ['Quando si parla di «campo» e quando di «piano»?', ['Il campo si usa per gli spazi e gli ambienti, il piano per la figura umana', 'Il campo è per i colori, il piano per i suoni', 'Sono sinonimi esatti'], 'Nella terminologia italiana il campo descrive quanto ambiente si vede, il piano quanta parte del corpo.'],
+    ['Come si chiama l’inquadratura molto ampia in cui la figura umana è un puntino nel paesaggio?', ['Campo lunghissimo', 'Piano medio', 'Primissimo piano'], 'Il campo lunghissimo serve a stabilire il luogo e a far sentire la piccolezza del personaggio.'],
+    ['Che cos’è il piano medio?', ['Il personaggio è inquadrato dalla vita in su', 'Il personaggio è inquadrato solo dal collo in su', 'Il personaggio è inquadrato a figura intera'], 'Il piano medio taglia all’altezza della vita ed è molto usato nei dialoghi.'],
+    ['Che cosa mostra il primissimo piano?', ['Il volto, quasi a riempire lo schermo', 'La figura intera con lo sfondo', 'Solo un oggetto lontano'], 'Il primissimo piano è la scala più intima sul volto: sottolinea emozioni e pensieri.'],
+    ['Come si chiama l’inquadratura che isola un particolare, come una mano o un oggetto?', ['Dettaglio', 'Campo medio', 'Piano americano'], 'Il dettaglio dà importanza a un elemento: un coltello, una lettera, un anello.'],
+    ['Qual è l’ordine corretto, dal più lontano al più vicino?', ['Campo lungo, piano medio, primo piano, dettaglio', 'Dettaglio, piano medio, campo lungo, primo piano', 'Primo piano, campo lungo, dettaglio, piano medio'], 'Più ci si avvicina al soggetto, meno ambiente si vede e più si mostra l’interiorità.'],
+    ['Cosa suggerisce di solito una contro-plongée, cioè un’inquadratura dal basso verso l’alto?', ['Potenza, grandezza o minaccia del soggetto', 'Fragilità e inferiorità del soggetto', 'Un punto di vista neutro'], 'Dal basso il personaggio sembra più alto e dominante.'],
+    ['Cosa suggerisce di solito una plongée, cioè un’inquadratura dall’alto verso il basso?', ['Un soggetto schiacciato, piccolo o fragile', 'Un soggetto potente e dominante', 'Un soggetto in movimento veloce'], 'Guardare dall’alto fa sentire lo spettatore superiore al personaggio, che appare vulnerabile.'],
+    ['Che effetto ha di solito un’inquadratura inclinata (angolo olandese)?', ['Disorientamento, tensione o squilibrio', 'Calma e stabilità', 'Maggiore profondità di campo'], 'L’orizzonte storto comunica che qualcosa non va.'],
+    ['Che cos’è la regola dei terzi?', ['Dividere l’inquadratura in tre parti per lato e collocare gli elementi sulle linee o sugli incroci', 'Girare ogni scena con tre macchine', 'Usare tre luci su ogni attore'], 'Disporre i soggetti sui punti di forza rende la composizione più equilibrata e dinamica.'],
+    ['A cosa serve un’inquadratura di ambientamento (establishing shot)?', ['A far capire dove si svolge la scena', 'A tagliare le scene troppo lunghe', 'A mostrare i titoli di coda'], 'Di solito è un campo lungo all’inizio della scena che stabilisce luogo e contesto.'],
+    ['Cosa comunica di solito un primo piano su un volto?', ['Emozioni e interiorità del personaggio', 'L’ambiente in cui si trova', 'Il passare del tempo'], 'Nella semantica dell’inquadratura il primo piano porta lo spettatore dentro i pensieri del personaggio.'],
+    ['Che effetto ha un teleobiettivo sulla prospettiva?', ['Appiattisce i piani e avvicina visivamente sfondo e soggetto', 'Allarga lo spazio e allunga le distanze', 'Non cambia nulla'], 'Con lunghe focali la profondità appare compressa.'],
+    ['Che effetto ha un grandangolo usato vicino al soggetto?', ['Deforma e accentua la profondità', 'Appiattisce la scena', 'Isola il soggetto con lo sfocato'], 'Il grandangolo allarga lo spazio e esaspera le distanze e le deformazioni.'],
+    ['Che cos’è una carrellata laterale?', ['La macchina si sposta parallelamente al soggetto, su binari o carrello', 'La macchina ruota sul cavalletto', 'L’obiettivo cambia focale'], 'La carrellata sposta fisicamente la macchina da presa, a differenza della panoramica.'],
+    ['Che cos’è la steadicam?', ['Un sistema di stabilizzazione che permette movimenti fluidi con la macchina portata dall’operatore', 'Un tipo di pellicola', 'Un obiettivo grandangolare'], 'Inventata da Garrett Brown, rende fluido un movimento che a mano sarebbe tremolante.'],
+    ['Quale film di Kubrick del 1980 è celebre per l’uso della Steadicam nei corridoi dell’albergo?', ['Shining', 'Barry Lyndon', '2001: Odissea nello spazio'], 'Il triciclo di Danny inseguito nei corridoi è uno dei suoi esempi più noti.'],
+    ['Come si chiama il movimento in cui la macchina ruota verso l’alto o verso il basso sul proprio asse orizzontale?', ['Panoramica verticale (tilt)', 'Carrellata ottica', 'Dolly zoom'], 'La panoramica ruota la macchina senza spostarla: verticale se va su e giù, orizzontale se va a destra e sinistra.'],
+    ['Cos’è la gru (crane) nel linguaggio cinematografico?', ['Un braccio meccanico che permette movimenti ampi in altezza', 'Un tipo di luce', 'Un microfono'], 'Permette ad esempio di passare da un dettaglio a un campo lungo con un solo movimento.'],
+    ['Cosa comunica di solito la macchina a mano?', ['Instabilità, urgenza e realismo', 'Eleganza e controllo', 'Un punto di vista divino e distaccato'], 'Dà l’impressione di essere dentro l’azione, come in un documentario.'],
+    ['Che cos’è la luce principale (key light)?', ['La sorgente più forte, che modella il soggetto', 'La luce che illumina solo lo sfondo', 'La luce che crea il controluce'], 'La key light stabilisce la direzione principale della luce sul volto.'],
+    ['A cosa serve la luce di riempimento (fill light)?', ['Ammorbidire le ombre create dalla luce principale', 'Creare un alone attorno ai capelli', 'Illuminare lo sfondo'], 'Meno fill significa più contrasto; più fill significa ombre più morbide.'],
+    ['Cos’è il controluce (backlight)?', ['Una luce da dietro che separa il soggetto dallo sfondo e ne disegna i contorni', 'Una luce frontale morbida', 'Una luce dall’alto sull’intera scena'], 'Aiuta a dare profondità e a staccare la figura dal fondo.'],
+    ['Quale sistema usa luce principale, di riempimento e controluce?', ['Illuminazione a tre punti', 'Illuminazione a due punti', 'Illuminazione zenitale'], 'È lo schema base dell’illuminazione cinematografica e televisiva.'],
+    ['Che differenza c’è tra luce dura e luce morbida?', ['La dura crea ombre nette, la morbida ombre sfumate', 'La dura è sempre calda, la morbida sempre fredda', 'Non c’è differenza'], 'Una luce dura viene da una sorgente piccola e diretta, una morbida da una sorgente ampia o diffusa.'],
+    ['Quale stile di illuminazione, luminoso e con poche ombre, è tipico di commedie e musical?', ['High-key', 'Low-key', 'Chiaroscuro'], 'L’high-key rende l’atmosfera aperta e rassicurante; il low-key è cupo e drammatico.'],
+    ['Cosa si intende per chiaroscuro nel cinema?', ['Forte contrasto tra zone illuminate e zone in ombra', 'Illuminazione uniforme su tutta la scena', 'Uso del solo bianco e nero'], 'Il chiaroscuro viene dalla pittura (Caravaggio) ed è molto usato nel noir e nell’espressionismo.'],
+    ['Cos’è l’«ora magica» (golden hour)?', ['Il periodo vicino ad alba e tramonto con luce calda e morbida', 'L’ora di mezzogiorno con luce dura', 'Un tipo di filtro per la cinepresa'], 'Poco tempo a disposizione, ma una luce molto amata dai direttori della fotografia.'],
+    ['Quale film del 1978 di Terrence Malick è celebre per le riprese all’ora magica?', ['I giorni del cielo', 'La sottile linea rossa', 'Il petroliere'], 'Gli spazi aperti del Texas e la fotografia di Nestor Almendros fecero scuola.'],
+    ['In quale unità si misura la temperatura colore della luce?', ['Kelvin', 'Decibel', 'Hertz'], 'Le luci basse in Kelvin sono più calde (arancio), quelle alte più fredde (azzurre).'],
+    ['Che effetto emotivo hanno di solito i colori caldi, come rosso, arancio e giallo?', ['Energia, calore, intimità o pericolo', 'Freddezza e distacco', 'Nessuno'], 'I colori freddi, invece, spesso comunicano distanza, calma o tristezza.'],
+    ['Cosa fa il color grading in post-produzione?', ['Regola e interpreta i colori dell’immagine per dare uno stile o un’atmosfera', 'Sostituisce gli attori', 'Registra i suoni'], 'È una fase creativa quanto la fotografia.'],
+    ['Quale film di Spielberg del 1993 è quasi tutto in bianco e nero, con un cappotto rosso come unico colore?', ['Schindler’s List', 'Salvate il soldato Ryan', 'Lo squalo'], 'Il rosso del cappotto della bambina diventa un simbolo.'],
+    ['Cos’è una palette cromatica?', ['L’insieme dei colori dominanti scelti per un film', 'Un tipo di obiettivo', 'Un programma di montaggio'], 'Colori coerenti aiutano a costruire l’atmosfera e il significato.'],
+    ['Cosa significa desaturare un’immagine?', ['Ridurre l’intensità dei colori', 'Aumentare il contrasto', 'Aggiungere grana'], 'Un’immagine desaturata sembra più spenta, fredda o malinconica.'],
+    ['Quale colore è il complementare del rosso?', ['Verde', 'Giallo', 'Blu'], 'I colori complementari sono opposti sul cerchio cromatico e creano il massimo contrasto.'],
+    ['Quale film di Griffith del 1916 intreccia quattro storie di epoche diverse?', ['Intolerance', 'La nascita di una nazione', 'Giglio infranto'], 'Intolerance è un’opera monumentale del muto, con scenografie colossali.'],
+    ['Cos’era lo studio system di Hollywood?', ['Il sistema in cui pochi grandi studi controllavano produzione, distribuzione e sale', 'Un metodo di recitazione', 'Un tipo di montaggio'], 'Era dominante dagli anni Venti agli anni Cinquanta.'],
+    ['Quale metodo di recitazione, ispirato a Stanislavskij, si diffuse a Hollywood con l’Actors Studio?', ['Il Metodo', 'Il Dogma 95', 'La commedia dell’arte'], 'Attori come Marlon Brando e James Dean furono associati al Metodo.'],
+    ['Quale film di Hitchcock è famoso per la scena della doccia, montata in oltre cinquanta tagli in pochi secondi?', ['Psycho', 'La finestra sul cortile', 'Vertigo'], 'Il montaggio frenetico e la musica di Herrmann ne fanno una scena memorabile.'],
+    ['Chi diresse Blow-Up (1966)?', ['Michelangelo Antonioni', 'Federico Fellini', 'Pier Paolo Pasolini'], 'Blow-Up è un film sull’ambiguità dell’immagine fotografica.'],
+    ['Quale film di Antonioni del 1960 apre la cosiddetta «trilogia dell’incomunicabilità»?', ['L’avventura', 'La notte', 'L’eclisse'], 'Seguono La notte (1961) e L’eclisse (1962).'],
+    ['Chi scrisse la sceneggiatura di Taxi Driver (1976)?', ['Paul Schrader', 'Martin Scorsese', 'Francis Ford Coppola'], 'Schrader scrisse la sceneggiatura, Scorsese diresse.'],
+    ['Quale film di Roberto Rossellini del 1945 viene considerato l’inizio del neorealismo?', ['Roma città aperta', 'Paisà', 'Germania anno zero'], 'Fu girato nella Roma appena liberata, con mezzi poveri.'],
+    ['Chi diresse La terra trema (1948), girato con attori non professionisti in Sicilia?', ['Luchino Visconti', 'Vittorio De Sica', 'Federico Fellini'], 'Fu girato ad Aci Trezza, con pescatori del posto.'],
+    ['Chi diresse I sette samurai (1954)?', ['Akira Kurosawa', 'Yasujirō Ozu', 'Kenji Mizoguchi'], 'I sette samurai ha ispirato anche I magnifici sette.'],
+    ['Quale regista è noto per l’inquadratura bassa «a tatami» in Viaggio a Tokyo (1953)?', ['Yasujirō Ozu', 'Akira Kurosawa', 'Hayao Miyazaki'], 'Ozu teneva la macchina a pochi centimetri dal pavimento.'],
+    ['Quale film di Fellini vinse la Palma d’oro a Cannes nel 1960?', ['La dolce vita', '8½', 'Amarcord'], 'La dolce vita vinse la Palma d’oro nel 1960.'],
+    ['Quale film di Mario Monicelli del 1958 è considerato il capostipite della commedia all’italiana?', ['I soliti ignoti', 'Il sorpasso', 'Divorzio all’italiana'], 'Mescola comicità e amarezza sociale.'],
+    ['Chi diresse Cabiria (1914)?', ['Giovanni Pastrone', 'Enrico Guazzoni', 'Mario Caserini'], 'Pastrone rese celebre il carrello come movimento di macchina.'],
+    ['In che anno fu inaugurata Cinecittà?', ['1937', '1922', '1950'], 'Fu inaugurata il 28 aprile 1937 a Roma.'],
+    ['Quale festival assegna il Leone d’oro?', ['La Mostra del Cinema di Venezia', 'Il Festival di Cannes', 'Il Festival di Berlino'], 'A Cannes si assegna la Palma d’oro, a Berlino l’Orso d’oro.'],
+    ['Quale film del 1975 di Spielberg è considerato il primo blockbuster estivo?', ['Lo squalo', 'Incontri ravvicinati del terzo tipo', 'Guerre stellari'], 'Inventò di fatto il blockbuster estivo con una grande campagna di lancio.'],
+    ['Quale film di Fritz Lang (1931) ha come protagonista un assassino interpretato da Peter Lorre?', ['M – Il mostro di Düsseldorf', 'Metropolis', 'I Nibelunghi'], 'È uno dei primi film sonori d’autore, con un uso espressivo dei suoni.'],
+    ['Chi diresse Il gabinetto del dottor Caligari (1920)?', ['Robert Wiene', 'F. W. Murnau', 'Fritz Lang'], 'È il manifesto dell’espressionismo tedesco, con scenografie dipinte e distorte.'],
+    ['Quale film del 1935 fu il primo lungometraggio interamente a colori in Technicolor a tre colori?', ['Becky Sharp', 'Biancaneve e i sette nani', 'Via col vento'], 'Becky Sharp (1935) aprì la strada al colore a Hollywood.'],
+    ['Cos’è il montaggio invisibile?', ['Un montaggio che non attira l’attenzione e rende fluida la narrazione', 'Un montaggio senza tagli', 'Un montaggio fatto senza computer'], 'È lo stile classico di Hollywood: lo spettatore segue la storia e dimentica i tagli.'],
+    ['Cos’è il raccordo sul movimento?', ['Un taglio fatto durante un gesto, che fa sembrare continua l’azione', 'Un taglio tra due luoghi lontani', 'Una dissolvenza al nero'], 'Il movimento nasconde il taglio e dà continuità.'],
+    ['Cosa succede se la macchina supera la linea dei 180 gradi tra due inquadrature?', ['I personaggi sembrano invertire le posizioni, disorientando lo spettatore', 'L’immagine diventa sfocata', 'Il suono si interrompe'], 'Per questo si resta sullo stesso lato dell’asse d’azione.'],
+    ['Cos’è un’ellissi nel montaggio?', ['Un salto temporale che omette parte dell’azione', 'Un’inquadratura ovale', 'Un effetto sonoro'], 'L’ellissi permette di raccontare anni in pochi secondi.'],
+    ['Che cos’è il montaggio intellettuale di Ejzenštejn?', ['Accostare immagini per produrre un concetto nuovo', 'Alternare due azioni simultanee', 'Nascondere i tagli'], 'Due immagini accostate generano un significato che nessuna ha da sola.'],
+    ['Cos’è una soggettiva?', ['Un’inquadratura che mostra ciò che vede un personaggio', 'Un’inquadratura sempre in primo piano', 'Un’inquadratura senza montaggio'], 'La macchina da presa prende il posto degli occhi del personaggio.'],
+    ['Cosa comprende la messa in scena (mise-en-scène)?', ['Tutto ciò che sta davanti alla macchina: scenografia, costumi, luci, recitazione', 'Solo il montaggio finale', 'Solo la colonna sonora'], 'Il termine viene dal teatro: è l’organizzazione dello spazio di scena.'],
+    ['Che differenza c’è tra zoom e carrellata?', ['Lo zoom cambia la focale senza spostare la macchina, la carrellata sposta la macchina', 'Sono la stessa cosa', 'Lo zoom sposta la macchina, la carrellata cambia la focale'], 'Con la carrellata cambia la prospettiva, con lo zoom no.'],
+    ['Chi fu il pioniere del trucco cinematografico e della fantasia nel primo cinema francese?', ['Georges Méliès', 'Louis Lumière', 'Charles Pathé'], 'Méliès, ex illusionista, creò il cinema di finzione fantastica.'],
+    ['Quale invenzione di Edison permetteva a una sola persona alla volta di vedere un film?', ['Il Kinetoscopio', 'Il Cinématographe', 'Il Vitaphone'], 'I Lumière invece proiettarono davanti a un pubblico, con il Cinématographe.'],
+    ['In quale data i Lumière organizzarono la prima proiezione pubblica a pagamento a Parigi?', ['28 dicembre 1895', '14 luglio 1889', '1 gennaio 1900'], 'Fu al Salon Indien del Grand Café, il 28 dicembre 1895: per questo si dice che il cinema nasce in quella data.'],
+    ['Quale film del 1903 di Edwin S. Porter è considerato tra i primi a usare un montaggio narrativo?', ['Il grande assalto al treno', 'La nascita di una nazione', 'Intolerance'], 'Alterna ambienti diversi per raccontare una storia.'],
+    ['Chi diresse La nascita di una nazione (1915)?', ['D. W. Griffith', 'Cecil B. DeMille', 'Erich von Stroheim'], 'Fu innovativo nel linguaggio ma criticato per il contenuto razzista.'],
+    ['Quale film del 1936 di Charlie Chaplin critica la catena di montaggio?', ['Tempi moderni', 'Il monello', 'Luci della città'], 'Tempi moderni è quasi muto, con suoni e musica sincronizzati.'],
+    ['Quale rivista francese ospitava le critiche dei futuri registi della Nouvelle Vague?', ['Cahiers du cinéma', 'Positif', 'Sight & Sound'], 'Truffaut, Godard e Rohmer scrissero lì prima di passare alla regia.']
   ];
   var POOL = [
     { n: 'Più forza', d: 'Tutti i tuoi attacchi fanno 3 danni in più.', f: function () { P.atk += 3; } },
@@ -162,7 +242,7 @@ p.t { margin: 0; color: var(--muted); }
     { n: 'Pausa caffè', d: 'Il Prof. Malato ti offre un caffè: recuperi tutti i punti vita.', f: function () { P.hp = P.maxHp; } },
     { n: 'Pausa bagno', d: 'Posso andare in bagno? Recuperi 30 punti vita e al prossimo quadro il Prof. Malato parte con il 30% di vita in meno.', f: function () { P.hp = Math.min(P.maxHp, P.hp + 30); P.bath = true; } },
     { n: 'Salta la verifica', d: 'Prof, oggi niente verifica! Nel primo turno del prossimo quadro subisci metà dei danni.', f: function () { P.free = true; } },
-    { n: 'Aiuto del pubblico', d: '+2 aiuti 50 e 50: nelle domande tolgono due risposte sbagliate.', f: function () { P.fifty += 2; } },
+    { n: 'Aiuto del pubblico', d: '+2 aiuti del pubblico: nelle domande tolgono una risposta sbagliata.', f: function () { P.fifty += 2; } },
     { n: 'Corso di montaggio', d: 'La Cura guarisce 10 punti vita in più.', f: function () { P.healBonus += 10; } }
   ];
 
@@ -209,18 +289,36 @@ p.t { margin: 0; color: var(--muted); }
     b.addEventListener('click', fn); return b;
   }
 
+  var DIFFS = [
+    { n: 'Addummisciuto', d: 'Facile, per chi ha qualche difficoltà. Il Prof. Malato è debole e hai 3 aiuti del pubblico.', hp: 0.5, dmg: 0.6, fifty: 3 },
+    { n: 'Mezzo mezzo', d: 'Serve aver studiato un po’. Il Prof. Malato è nella media e hai 1 aiuto del pubblico.', hp: 0.85, dmg: 0.95, fifty: 1 },
+    { n: 'Boss', d: 'Difficilissimo: il Prof. Malato al massimo. Per batterlo bisogna aver studiato davvero. Nessun aiuto del pubblico.', hp: 1.1, dmg: 1.05, fifty: 0 }
+  ];
+  var LV = DIFFS[1];
+
   function showStart() {
     $('ecard').hidden = true; $('hcard').hidden = true; P = null; $('scene').textContent = '';
     var d0 = ENEMIES[ENEMIES.length - 1];
     E = { n: d0.n, art: 'devil', boss: true, hp: d0.hp, maxHp: d0.hp, moves: d0.moves, i: 0, f: '' };
     shout('Sfidami, se osi!', 1e9);
-    log('Il set è pronto. Scegli il tuo ruolo: in ogni quadro ti aspetta il Prof. Malato.');
+    log('Il set è pronto. Scegli il livello: più è alto, più devi aver studiato.');
+    var nodes = [h('p', 'big', 'Scegli il livello')];
+    DIFFS.forEach(function (dv) {
+      nodes.push(btn(dv.n, dv.d, function () { LV = dv; showClasses(); }));
+    });
+    nodes.push(h('p', 't', 'Le domande parlano di storia del cinema e di linguaggio cinematografico: inquadrature, movimenti di macchina, luce, colore.'));
+    panel(nodes);
+  }
+
+  function showClasses() {
+    log('Livello ' + LV.n + '. Scegli il tuo ruolo: in ogni quadro ti aspetta il Prof. Malato.');
     var nodes = [h('p', 'big', 'Scegli il tuo ruolo')];
     CLASSES.forEach(function (c) {
       var cb = btn(c.n, c.d + ' Vita ' + c.hp + ', attacco ' + c.atk + ', energia ' + c.en + '.', function () { startRun(c); });
       ['pointerenter', 'focus'].forEach(function (ev) { cb.addEventListener(ev, function () { preview = c; }); });
       nodes.push(cb);
     });
+    nodes.push(btn('Cambia livello', '', showStart));
     nodes.push(h('p', 't', 'Le tecniche speciali fanno più danni se rispondi bene a una domanda di cinema.'));
     panel(nodes);
   }
@@ -229,14 +327,14 @@ p.t { margin: 0; color: var(--muted); }
     say = null; preview = null;
     if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} }
     if (ac && ac.resume) ac.resume();
-    P = { cls: c, hp: c.hp, maxHp: c.hp, en: c.en, maxEn: c.en, atk: c.atk, crit: c.crit, heal: c.heal, gf: c.gf, guard: false, fifty: 1, healBonus: 0 };
+    P = { cls: c, hp: c.hp, maxHp: c.hp, en: c.en, maxEn: c.en, atk: c.atk, crit: c.crit, heal: c.heal, gf: c.gf, guard: false, fifty: LV.fifty, healBonus: 0 };
     enc = 0; deck = shuffle(QS); startFight();
   }
 
   function startFight() {
     var s = ENEMIES[enc];
-    E = { mask: enc, n: s.n, art: s.art, cos: s.cos, boss: !!s.boss, regen: s.regen || 0, hp: s.hp, maxHp: s.hp, moves: s.moves, i: 0, f: s.f };
-    P.guard = !!P.free; P.free = false; if (P.bath) { E.hp = Math.round(E.maxHp * 0.7); P.bath = false; } busy = false; updateUI();
+    E = { mask: maskFor(enc), n: s.n, art: s.art, cos: s.cos, boss: !!s.boss, regen: s.regen || 0, hp: Math.round(s.hp * LV.hp), maxHp: Math.round(s.hp * LV.hp), moves: s.moves.map(function (m) { return { k: m.k, t: m.t, v: m.k === 'drain' ? m.v : Math.max(1, Math.round(m.v * (m.k === 'heal' ? LV.hp : LV.dmg))) }; }), i: 0, f: s.f };
+    P.streak = 0; P.guard = !!P.free; P.free = false; if (P.bath) { E.hp = Math.round(E.maxHp * 0.7); P.bath = false; } busy = false; updateUI();
     log(E.n + ' compare! ' + E.f);
     showActions();
   }
@@ -262,10 +360,10 @@ p.t { margin: 0; color: var(--muted); }
       nodes.push(wrap);
       var fb = null;
       if (P.fifty > 0) {
-        fb = btn('Aiuto del pubblico (' + P.fifty + ')', 'Toglie due risposte sbagliate.', function () {
+        fb = btn('Aiuto del pubblico (' + P.fifty + ')', 'Toglie una risposta sbagliata.', function () {
           if (answered) return; P.fifty--; fb.disabled = true; fb.firstChild.textContent = 'Aiuto usato';
           var wrongs = buttons.filter(function (x) { return x[0] !== correct; });
-          shuffle(wrongs).slice(0, 2).forEach(function (x) { x[1].disabled = true; });
+          shuffle(wrongs).slice(0, 1).forEach(function (x) { x[1].disabled = true; });
         });
         nodes.push(fb);
       }
@@ -293,9 +391,10 @@ p.t { margin: 0; color: var(--muted); }
   var HIT_LINES = ['La tua bocciatura è vicina!', 'Ti abbasso il voto... e anche la media!', 'A settembre ti aspetta l’esame di riparazione!',
     'Il tuo futuro? Un bel debito formativo!', 'Ti segno un bel due sul registro!', 'Scrivi cento volte: non disturberò il Prof. Malato!',
     'Chiamo i tuoi genitori... tutti e due!', 'La tua media scende, come la tua dignità!', 'Ti sbatto fuori dal set!', 'Ti boccio e ti rimando a casa!',
-    'Nessuno può battere il Prof. Malato!', 'Sono imbattibile: ho il registro dalla mia parte!', 'Arrenditi: io qui comando da trent’anni!', 'Ti abbuffettio tuttə!'];
+    'Nessuno può battere il Prof. Malato!', 'Sono imbattibile: ho il registro dalla mia parte!', 'Arrenditi: io qui comando da trent’anni!'];
   var lastHit = '';
   function pickHit() { var l; do { l = HIT_LINES[rnd(0, HIT_LINES.length - 1)]; } while (l === lastHit && HIT_LINES.length > 1); lastHit = l; return l; }
+  function maskFor(n) { return n === 0 ? 0 : ((n - 1) % 5) + 1; }
   function pickLine() { var l; do { l = LINES[rnd(0, LINES.length - 1)]; } while (l === lastLine && LINES.length > 1); lastLine = l; return l; }
   function shout(txt, ms) { say = { txt: txt, t: ms / 1000 }; }
   function laugh() { [0, 160, 320].forEach(function (d, i) { setTimeout(function () { sfx(420 - i * 70, 300 - i * 60, 0.13, 'square', 0.045); }, d); }); }
@@ -314,7 +413,11 @@ p.t { margin: 0; color: var(--muted); }
   function hurtHero(d) {
     if (P.guard) d = Math.round(d * P.gf);
     P.hp = Math.max(0, P.hp - d); fx.hHit = 0.35; num('-' + d, 'h', '#ff8a7a'); sfx(200, 70, 0.25, 'sawtooth', 0.06); updateUI();
-    if (P.hp > 0) { shout(pickHit(), 3200); laugh(); }
+    if (P.hp > 0) {
+      P.streak = (P.streak || 0) + 1;
+      if (P.streak >= 2) { shout('Ti abbuffettio tuttə!', 3500); P.streak = 0; } else shout(pickHit(), 3200);
+      laugh();
+    }
   }
 
   async function act(kind) {
@@ -348,7 +451,7 @@ p.t { margin: 0; color: var(--muted); }
     log(E.n + ': ' + m.t + '!'); fx.eAtk = 0.3; await wait(500);
     if (m.k === 'atk' || m.k === 'heavy') hurtHero(m.v);
     else if (m.k === 'drain') { P.en = Math.max(0, P.en - m.v); hurtHero(4); }
-    else if (m.k === 'heal') { E.hp = Math.min(E.maxHp, E.hp + m.v); num('+' + m.v, 'e', '#8ee6a6'); sfx(500, 800, 0.25, 'triangle', 0.05); }
+    else if (m.k === 'heal') { P.streak = 0; E.hp = Math.min(E.maxHp, E.hp + m.v); num('+' + m.v, 'e', '#8ee6a6'); sfx(500, 800, 0.25, 'triangle', 0.05); }
     E.i++; P.guard = false; updateUI(); await wait(550);
   }
 
@@ -364,13 +467,13 @@ p.t { margin: 0; color: var(--muted); }
     E.ko = true; E.hp = 0; updateUI(); $('ecard').hidden = true; panel([]); log('');
     sfx(300, 80, 0.6, 'sawtooth', 0.05);
     await wait(2000);
-    E.ko = false; E.hp = E.maxHp; E.mask = enc + 1; num('Rigenerato!', 'e', '#8ee6a6'); sfx(300, 900, 0.5, 'triangle', 0.06);
+    E.ko = false; E.hp = E.maxHp; E.mask = maskFor(enc + 1); num('Rigenerato!', 'e', '#8ee6a6'); sfx(300, 900, 0.5, 'triangle', 0.06);
     var WHY = ['', '(Dietro la maschera c’è sempre il Prof. Malato: è finito il budget per pagare altri cattivi.)',
       '(È sempre il Prof. Malato: niente soldi per gli attori, e il muto costa meno.)',
       '(È sempre lui: gli effetti speciali veri costavano troppo.)',
       '(È sempre lui: con poco budget, il Prof. Malato dà sfogo ai suoi desideri più reconditi.)',
       '(È sempre lui: il supereroe vero chiedeva troppo di cachet.)'];
-    q += ' ' + WHY[enc + 1];
+    q += ' ' + WHY[maskFor(enc + 1)];
     log(q); shout(q, 9000);
     panel([btn('Avanti', '', showReward, 'go')]);
   }
