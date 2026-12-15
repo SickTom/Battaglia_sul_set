@@ -113,7 +113,7 @@ p.t { margin: 0; color: var(--muted); }
     { n: 'Il Prof. Malato', art: 'devil', boss: true, hp: 50, f: 'Il docente della materia ti aspetta in cattedra.',
       moves: [{ k: 'atk', v: 7, t: 'Interrogazione' }, { k: 'atk', v: 7, t: 'Ti mette 2 per antipatia' }, { k: 'heavy', v: 14, t: 'Voto in rosso' }] },
     { n: 'Il Prof. Malato', art: 'devil', boss: true, hp: 62, f: 'Stavolta ha preparato una verifica a sorpresa.',
-      moves: [{ k: 'atk', v: 8, t: 'Nota sul registro' }, { k: 'drain', v: 2, t: 'Ti toglie la ricreazione' }, { k: 'heavy', v: 15, t: 'Il prof ti fa saltare la ricreazione' }] },
+      moves: [{ k: 'atk', v: 8, t: 'Nota sul registro' }, { k: 'drain', v: 2, t: 'Ti toglie la ricreazione' }, { k: 'heavy', v: 15, t: 'Ti fa saltare la ricreazione' }] },
     { n: 'Il Prof. Malato', art: 'devil', boss: true, hp: 72, f: 'Ti fissa e aspetta che tu risponda.',
       moves: [{ k: 'atk', v: 8, t: 'Domanda alla lavagna' }, { k: 'heal', v: 11, t: 'Rispiega da capo' }, { k: 'atk', v: 8, t: 'Telefona a tua madre' }, { k: 'heavy', v: 16, t: 'Compito in classe' }] },
     { n: 'Il Prof. Malato', art: 'devil', boss: true, hp: 85, f: 'Segna tutti gli errori sul registro.',
@@ -258,7 +258,7 @@ p.t { margin: 0; color: var(--muted); }
   function intentText() {
     var m = E.moves[E.i % E.moves.length], d;
     if (m.k === 'atk') d = 'colpisce per ' + m.v;
-    else if (m.k === 'heavy') d = 'colpo pesante da ' + m.v;
+    else if (m.k === 'heavy') d = 'MOSSA SPECIALE da ' + m.v;
     else if (m.k === 'drain') d = 'ti toglie ' + m.v + ' energia e colpisce per 4';
     else d = 'si cura di ' + m.v;
     return m.t + ': ' + d;
@@ -448,7 +448,7 @@ p.t { margin: 0; color: var(--muted); }
 
   async function enemyTurn() {
     var m = E.moves[E.i % E.moves.length];
-    log(E.n + ': ' + m.t + '!'); fx.eAtk = 0.3; await wait(500);
+    log(E.n + (m.k === 'heavy' ? ' lancia una mossa speciale: ' : ': ') + m.t + '!'); fx.eAtk = 0.3; await wait(500);
     if (m.k === 'atk' || m.k === 'heavy') hurtHero(m.v);
     else if (m.k === 'drain') { P.en = Math.max(0, P.en - m.v); hurtHero(4); }
     else if (m.k === 'heal') { P.streak = 0; E.hp = Math.min(E.maxHp, E.hp + m.v); num('+' + m.v, 'e', '#8ee6a6'); sfx(500, 800, 0.25, 'triangle', 0.05); }
