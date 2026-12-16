@@ -1,7 +1,7 @@
 (window.CASI = window.CASI || []).push({
   id: "bobina",
   titolo: "La bobina sparita",
-  mistero: "Dal set del film «Notte a Cinecittà» è sparita la bobina della scena 12. Senza quella bobina il film non esce. Il capo della polizia vi manda a scoprire chi è stato.",
+  mistero: "Dal set del film «Notte a Cinecittà» è sparita la bobina della scena 12. Senza quella bobina il film non esce. Il capo della polizia cinematografica vi manda a scoprire chi è stato.",
   sospettati: [
     { n: "Dario Rossi", ruolo: "montatore", alibi: "Sono stato in sala montaggio tutta la sera a rivedere la scena 7." },
     { n: "Marta Greco", ruolo: "segretaria di edizione", alibi: "Ho compilato i rapporti di continuità fino alle 22 e poi sono andata a casa." },

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Giallo sul set</title>
-<meta name="description" content="Il Prof. Malato, capo della polizia, ti manda a risolvere un enigma sul set. Cerca indizi nelle stanze e nei documenti di produzione.">
+<meta name="description" content="Il Prof. Malato, capo della polizia cinematografica, ti manda a risolvere un enigma sul set. Cerca indizi nelle stanze e nei documenti di produzione.">
 <link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;700&family=Cinzel+Decorative:wght@700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#120d14;--panel:#1e1620;--panel2:#2a1f2e;--gold:#e8b84a;--red:#c8453b;--green:#5fb36b;--text:#f1e8d8;--mute:#a99ab0}
@@ -14,7 +14,8 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:'Alegreya Sans'
 h1{font-family:'Cinzel Decorative',serif;color:var(--gold);font-size:26px;text-align:center;margin:8px 0}
 h2{font-size:18px;color:var(--gold);margin:16px 0 6px}
 .chief{display:flex;gap:10px;align-items:flex-start;margin:10px 0}
-.chief svg{flex:0 0 84px;width:84px;height:84px;background:var(--panel2);border-radius:12px}
+.chief .who{flex:0 0 90px;text-align:center}.chief .nm{color:var(--gold);font-weight:700;font-size:15px;margin-top:5px;line-height:1.1}
+.chief svg{flex:0 0 90px;width:90px;height:167px;background:var(--panel2);border-radius:12px}
 .bubble{position:relative;background:#f1e8d8;color:#241a28;padding:10px 12px;border-radius:12px;flex:1;font-weight:700}
 .bubble:before{content:"";position:absolute;left:-8px;top:18px;border:8px solid transparent;border-right-color:#f1e8d8;border-left:0}
 .card{background:var(--panel);border:1px solid #3a2c40;border-radius:12px;padding:12px;margin:8px 0}
@@ -78,26 +79,43 @@ button:disabled{opacity:.45}
   function saveSolved(id) { try { var s = solved(); if (s.indexOf(id) < 0) s.push(id); localStorage.setItem('giallo_solved', JSON.stringify(s)); } catch (e) {} }
   function resetSolved() { try { localStorage.removeItem('giallo_solved'); } catch (e) {} }
 
-  var FACE = '<svg viewBox="0 0 100 100" aria-label="Il capo della polizia">' +
-    '<rect width="100" height="100" fill="#2a1f2e"/>' +
+  var FACE = '<svg viewBox="0 0 100 186" aria-label="Il capo della polizia cinematografica, a figura intera">' +
+    '<rect width="100" height="186" fill="#2a1f2e"/>' +
+    /* gambe, scarpe */
+    '<path d="M29 117 L71 117 L70 170 L53 170 L50 132 L47 170 L30 170 Z" fill="#16223f" stroke="#0a1224" stroke-width="1.5"/>' +
+    '<ellipse cx="38" cy="174" rx="11" ry="5" fill="#111"/><ellipse cx="62" cy="174" rx="11" ry="5" fill="#111"/>' +
+    /* braccia */
+    '<path d="M29 68 Q15 90 19 112 L28 114 Q30 92 37 74 Z" fill="#1d2b4a" stroke="#0e1527" stroke-width="1.5"/>' +
+    '<path d="M71 68 Q85 90 81 112 L72 114 Q70 92 63 74 Z" fill="#1d2b4a" stroke="#0e1527" stroke-width="1.5"/>' +
+    '<circle cx="23" cy="117" r="5" fill="#e4b896" stroke="#5b3b2a" stroke-width="1.2"/><circle cx="77" cy="117" r="5" fill="#e4b896" stroke="#5b3b2a" stroke-width="1.2"/>' +
+    /* giacca, camicia, cravatta, distintivo, cintura */
+    '<path d="M28 66 Q50 58 72 66 L77 113 Q50 122 23 113 Z" fill="#1d2b4a" stroke="#0e1527" stroke-width="1.5"/>' +
+    '<path d="M43 62 L57 62 L50 82 Z" fill="#ece6dc"/><path d="M48 68 L52 68 L53 90 L50 94 L47 90 Z" fill="#a8322b"/>' +
+    '<path d="M61 80 l2 5 5 .5 -4 3.5 1.2 5 -4.2 -2.8 -4.2 2.8 1.2 -5 -4 -3.5 5 -.5z" fill="#e8b84a" stroke="#8a6a1a" stroke-width=".8"/>' +
+    '<circle cx="50" cy="100" r="1.6" fill="#e8b84a"/><circle cx="50" cy="108" r="1.6" fill="#e8b84a"/>' +
+    '<rect x="24" y="111" width="52" height="7" rx="2" fill="#10192f"/><rect x="46" y="111" width="8" height="7" rx="1" fill="#e8b84a"/>' +
+    /* testa (stessa faccia di prima, in scala) */
+    '<g transform="translate(14,0) scale(0.72)">' +
     '<path d="M22 40 Q50 6 78 40 Z" fill="#1d2b4a" stroke="#0e1527" stroke-width="2"/>' +
     '<rect x="18" y="38" width="64" height="8" rx="3" fill="#10192f"/>' +
     '<circle cx="50" cy="30" r="5" fill="#e8b84a"/>' +
     '<ellipse cx="50" cy="62" rx="26" ry="28" fill="#e4b896" stroke="#5b3b2a" stroke-width="2"/>' +
-    '<path d="M24 66 Q50 108 76 66 Q70 84 50 88 Q30 84 24 66Z" fill="#b9b4b0"/>' +
+    '<path d="M24 62 Q24 92 50 91 Q76 92 76 62 Q73 72 69 78 Q62 84 50 84 Q38 84 31 78 Q27 72 24 62Z" fill="#b9b4b0" stroke="#7d7873" stroke-width="1.5"/>' +
     '<circle cx="39" cy="58" r="8" fill="#fff" stroke="#222" stroke-width="2"/><circle cx="61" cy="58" r="8" fill="#fff" stroke="#222" stroke-width="2"/>' +
     '<line x1="47" y1="58" x2="53" y2="58" stroke="#222" stroke-width="2"/>' +
     '<circle cx="39" cy="59" r="2.5" fill="#222"/><circle cx="61" cy="59" r="2.5" fill="#222"/>' +
     '<path d="M31 48 L45 52 M69 48 L55 52" stroke="#4a3a30" stroke-width="3" stroke-linecap="round"/>' +
     '<path d="M42 76 Q50 80 58 76" fill="none" stroke="#5b2a2a" stroke-width="2.5"/>' +
     '<rect x="46.5" y="77" width="3.4" height="5" rx="1" fill="#fff" stroke="#222" stroke-width="1"/><rect x="50.3" y="77" width="3.4" height="5" rx="1" fill="#fff" stroke="#222" stroke-width="1"/>' +
+    '<path d="M36 74 Q43 66 50 71 Q57 66 64 74 Q57 73 50 74.5 Q43 73 36 74Z" fill="#b9b4b0" stroke="#7d7873" stroke-width="1"/>' +
+    '</g>' +
     '</svg>';
 
-  function chief() { return '<div class="chief">' + FACE + '<div class="bubble">' + esc(S.say) + '</div></div>'; }
+  function chief() { return '<div class="chief"><div class="who">' + FACE + '<div class="nm">Prof. Malato</div></div><div class="bubble">' + esc(S.say) + '</div></div>'; }
 
   function start() {
     S.c = null; S.mode = 'start';
-    S.say = 'Sono il capo della polizia. C’è un enigma sul set e tu sei il mio detective. Non farmi fare brutta figura!';
+    S.say = 'Sono il Prof. Malato, capo della polizia cinematografica. C’è un enigma sul set e tu sei il mio detective. Non farmi fare brutta figura!';
     app.innerHTML = '<h1>Giallo sul set</h1>' + chief() +
       '<div class="card"><p>Esplora le stanze, tocca gli oggetti e leggi i documenti di produzione: decoupage tecnico, shot list e fabbisogno tecnico. Poi accusa il colpevole, con una prova.</p>' +
       '<p class="note">Casi risolti: ' + solved().length + ' su ' + CASI.length + '</p>' +
