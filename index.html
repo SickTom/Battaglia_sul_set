@@ -563,7 +563,7 @@ button.go small { color: #3d2c0a; }
       '(È sempre il Prof. Malato: niente soldi per gli attori, e il muto costa meno.)',
       '(È sempre lui: gli effetti speciali veri costavano troppo.)',
       '(È sempre lui: con poco budget, il Prof. Malato dà sfogo ai suoi desideri più reconditi.)',
-      '(È sempre lui: il supereroe vero chiedeva troppo di cachet.)'];
+      '(Ma non ti fare impressionare: è un gattino pestifero!)'];
     q += ' ' + WHY[maskFor(enc + 1)];
     log(q); shout(q, 9000);
     panel([btn('Avanti', '', showReward, 'go')]);
@@ -593,7 +593,7 @@ button.go small { color: #3d2c0a; }
     var steps = [
       { say: 'Nooo! Non può finire così…', log: 'Il Prof. Malato barcolla e si tiene la testa. Poi, in una nuvola di brillantini…' },
       { say: 'Che bello, hai vinto! Congratulazioni!', log: 'Il Prof. Malato si trasforma in una principessa e applaude felice.', morph: true },
-      { say: 'Sei riuscito a vincere contro tutte le mie maschere!', log: 'Drago, attore del muto, alieno, ballerina, supereroe: erano tutti lui, per mettere alla prova quello che hai imparato.' },
+      { say: 'Sei riuscito a vincere contro tutte le mie maschere!', log: 'Drago, attore del muto, alieno, ballerina, gattino: erano tutti lui, per mettere alla prova quello che hai imparato.' },
       { say: 'Piani, montaggio, regola dei 180°: esame superato!', log: 'La verifica finale è andata benissimo. Voto: 10 e lode.' },
       { say: 'Tutti in sala: stasera c’è la prima!', log: 'Il film esce senza tagli e il pubblico applaude in piedi.', party: true }
     ];
@@ -699,11 +699,16 @@ button.go small { color: #3d2c0a; }
       ctx.fillStyle = 'rgba(255,100,140,.5)'; circ(-10, 5, 3.4); ctx.fill(); circ(10, 5, 3.4); ctx.fill();
       ctx.fillStyle = '#d0213f'; ctx.beginPath(); ctx.moveTo(-4, 11); ctx.quadraticCurveTo(0, 8, 4, 11); ctx.quadraticCurveTo(0, 16, -4, 11); ctx.fill();
     } else if (k === 5) {
-      oval(17, 20, '#2450c8');
-      ctx.fillStyle = '#fff'; [-1, 1].forEach(function (d) { ctx.beginPath(); ctx.moveTo(d * 3, -2); ctx.quadraticCurveTo(d * 10, -10, d * 16, -7); ctx.quadraticCurveTo(d * 12, 1, d * 3, -2); ctx.fill(); ctx.stroke(); });
-      ctx.fillStyle = '#111'; circ(-8, -5, 1.8); ctx.fill(); circ(8, -5, 1.8); ctx.fill();
-      ctx.fillStyle = '#e8402a'; ctx.beginPath(); for (var sj = 0; sj < 10; sj++) { var an2 = -1.5708 + sj * 0.6283, r3 = sj % 2 ? 2.8 : 6.5; ctx.lineTo(Math.cos(an2) * r3, 11 + Math.sin(an2) * r3); } ctx.closePath(); ctx.fill();
-      ctx.fillStyle = '#e8402a'; ctx.fillRect(-17, 15, 34, 3);
+      ctx.fillStyle = '#e3a15a'; [-1, 1].forEach(function (d) { ctx.beginPath(); ctx.moveTo(d * 6, -15); ctx.lineTo(d * 16, -31); ctx.lineTo(d * 17, -10); ctx.closePath(); ctx.fill(); ctx.stroke(); });
+      ctx.fillStyle = '#ffb3c1'; [-1, 1].forEach(function (d) { ctx.beginPath(); ctx.moveTo(d * 8, -14); ctx.lineTo(d * 14, -25); ctx.lineTo(d * 14.5, -12); ctx.closePath(); ctx.fill(); });
+      oval(18, 19, '#f0b36a');
+      ctx.strokeStyle = '#b8742c'; ctx.lineWidth = 1.6; [-1, 1].forEach(function (d) { for (var si = 0; si < 3; si++) { ctx.beginPath(); ctx.moveTo(d * 16, -6 + si * 4); ctx.lineTo(d * 11, -5 + si * 4); ctx.stroke(); } });
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.ellipse(0, 8, 9, 7, 0, 0, 6.2832); ctx.fill();
+      ctx.fillStyle = '#7dd36a'; circ(-7, -4, 4); ctx.fill(); ctx.stroke(); circ(7, -4, 4); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#111'; ctx.fillRect(-7.6, -7.5, 1.3, 7); ctx.fillRect(6.3, -7.5, 1.3, 7);
+      ctx.fillStyle = '#ff7e9b'; ctx.beginPath(); ctx.moveTo(-2.5, 3); ctx.lineTo(2.5, 3); ctx.lineTo(0, 6); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = '#1a1a1a'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(0, 6); ctx.lineTo(0, 8); ctx.moveTo(0, 8); ctx.quadraticCurveTo(-3, 11, -6, 8); ctx.moveTo(0, 8); ctx.quadraticCurveTo(3, 11, 6, 8); ctx.stroke();
+      ctx.lineWidth = 1; ctx.strokeStyle = '#fff'; [[-9, 6, -19, 3], [-9, 8, -19, 9], [9, 6, 19, 3], [9, 8, 19, 9]].forEach(function (l) { ctx.beginPath(); ctx.moveTo(l[0], l[1]); ctx.lineTo(l[2], l[3]); ctx.stroke(); });
     } else if (k === 6) {
       ctx.fillStyle = '#f2c94c'; ctx.beginPath(); ctx.moveTo(-17, -6); ctx.quadraticCurveTo(-24, 26, -12, 36); ctx.lineTo(12, 36); ctx.quadraticCurveTo(24, 26, 17, -6); ctx.quadraticCurveTo(0, -30, -17, -6); ctx.closePath(); ctx.fill(); ctx.stroke();
       oval(14, 19, '#f8dccf');
