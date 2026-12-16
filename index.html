@@ -63,6 +63,13 @@ button.bad { border-color: var(--foe); background: #3a1b1d; }
 .ex { margin: 0; padding: 8px 10px; border-left: 4px solid var(--gold); background: #101830; font-size: 16px; }
 .big { font-family: var(--display); font-weight: 900; font-size: 24px; color: var(--gold); margin: 0; text-wrap: balance; }
 p.t { margin: 0; color: var(--muted); }
+button.go b { color: #1b1305; }
+button.go small { color: #3d2c0a; }
+.credits { text-align: center; display: grid; gap: 6px; }
+.credits p { margin: 0; opacity: 0; animation: cr .6s ease forwards; }
+.credits .k { color: var(--gold); font-family: var(--display); font-weight: 700; font-size: 15px; }
+@keyframes cr { to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .credits p { opacity: 1; animation: none; } }
 @media (max-width: 380px) { .grid { grid-template-columns: 1fr; } }
 </style>
 
@@ -131,37 +138,17 @@ p.t { margin: 0; color: var(--muted); }
     { n: 'Il Prof. Malato', art: 'devil', boss: true, hp: 185, f: 'È il boss di tutte le scene e questa è la sfida finale: per batterlo bisogna aver studiato.',
       moves: [{ k: 'atk', v: 12, t: 'Interrogazione a sorpresa' }, { k: 'drain', v: 2, t: 'Ti toglie la ricreazione' }, { k: 'heavy', v: 24, t: 'Verifica il lunedì dopo la gita' }, { k: 'heal', v: 15, t: 'Ride malvagiamente' }, { k: 'atk', v: 12, t: 'Ti dice: «Ho sbagliato a correggere, ti abbasso il voto»' }] }
   ];
-  var QS = [
-    ['Quanto può durare al massimo un cortometraggio secondo le regole dell’Academy (gli Oscar)?', ['40 minuti, titoli di coda compresi', '10 minuti', '90 minuti'], 'Per l’Academy il cortometraggio dura fino a 40 minuti, titoli di coda inclusi.'],
-    ['A quanti fotogrammi al secondo si girava di solito nel cinema muto?', ['Tra 16 e 18', '24', '30'], 'Il muto girava a velocità variabile, in genere 16-18 fotogrammi al secondo. Il 24 arrivò con il sonoro.'],
-    ['Quale sistema sonoro usò Il cantante di jazz (1927)?', ['Il Vitaphone, con il suono registrato su disco', 'Il Dolby Stereo', 'Il suono ottico sulla pellicola'], 'Il Vitaphone sincronizzava la proiezione con dischi separati. Il suono ottico sulla pellicola arrivò poco dopo.'],
-    ['Secondo la leggenda, come scoprì Méliès il trucco della sostituzione (stop trick)?', ['La cinepresa si inceppò durante una ripresa in strada', 'Lo imparò da Edison', 'Lo inventò per Viaggio nella Luna'], 'Si racconta che un inceppamento facesse comparire un carro funebre al posto di un autobus: da lì nacquero molti trucchi.'],
-    ['Chi scrisse le didascalie di Cabiria (1914)?', ['Gabriele D’Annunzio', 'Luigi Pirandello', 'Italo Svevo'], 'D’Annunzio firmò le didascalie e il film lanciò il kolossal storico italiano.'],
-    ['Chi era il volto inquadrato nell’esperimento di Kuleshov?', ['Ivan Mozžuchin', 'Vsevolod Pudovkin', 'Sergej Ejzenštejn'], 'Kuleshov usò lo stesso primo piano dell’attore Mozžuchin accostato a immagini diverse.'],
-    ['Quale film di Ejzenštejn contiene la sequenza della scalinata di Odessa?', ['La corazzata Potëmkin', 'Sciopero!', 'Ottobre'], 'La corazzata Potëmkin è del 1925 e usa il montaggio delle attrazioni.'],
+  var QS_EASY = [
     ['A cosa serve la regola dei 180 gradi?', ['A mantenere coerenti le posizioni e le direzioni dei personaggi tra le inquadrature', 'A limitare la durata di un’inquadratura', 'A scegliere l’obiettivo giusto'], 'Restando sullo stesso lato dell’asse d’azione, lo spettatore non si disorienta.'],
-    ['Quale film del 2002 di Sokurov è girato in un unico piano sequenza senza tagli?', ['Arca russa', 'Nodo alla gola', 'Birdman'], 'Arca russa è un vero piano sequenza di circa 96 minuti. Nodo alla gola e Birdman nascondono i tagli.'],
-    ['Chi scrisse la sceneggiatura di Ladri di biciclette (1948) insieme ad altri?', ['Cesare Zavattini', 'Tonino Guerra', 'Ennio Flaiano'], 'Zavattini è il grande teorico e sceneggiatore del neorealismo.'],
-    ['Quale film di Truffaut, del 1959, ha come protagonista Antoine Doinel?', ['I 400 colpi', 'Jules e Jim', 'Fahrenheit 451'], 'I 400 colpi è uno dei film che aprono la Nouvelle Vague.'],
-    ['Quale film di Godard (1960) è famoso per i jump cut?', ['Fino all’ultimo respiro', 'Il disprezzo', 'Questa è la mia vita'], 'I jump cut spezzano la continuità e rompono le regole del montaggio classico.'],
     ['Come si chiama l’illuminazione con forte contrasto tra luce e ombra, tipica del noir?', ['Low-key', 'High-key', 'Luce piatta'], 'La low-key lascia grandi zone d’ombra. La high-key è luminosa e morbida.'],
     ['Cosa succede alla profondità di campo se apri il diaframma?', ['Diminuisce', 'Aumenta', 'Non cambia'], 'Più il diaframma è aperto, meno zone restano a fuoco: lo sfondo si sfoca.'],
-    ['Quale film di Orson Welles (1941) è famoso per la profondità di campo del direttore della fotografia Gregg Toland?', ['Quarto potere', 'L’infernale Quinlan', 'Il processo'], 'In Quarto potere primo piano e sfondo restano nitidi insieme.'],
     ['Un personaggio accende una radio e noi sentiamo la canzone. Che suono è?', ['Diegetico', 'Extradiegetico', 'Fuori campo'], 'È diegetico: la sorgente è nel mondo del film. La musica che solo lo spettatore sente è extradiegetica.'],
     ['Cosa fa un rumorista (Foley artist)?', ['Ricrea in studio i rumori di scena, come passi e porte', 'Mixa la colonna sonora', 'Doppia le voci'], 'I rumori sono aggiunti in post-produzione, in sincrono con le immagini.'],
-    ['Cos’è stato il Codice Hays?', ['Un codice di autocensura dei film di Hollywood', 'Un premio per i registi', 'Un formato di pellicola'], 'Fu applicato dal 1934 e controllò per decenni cosa si poteva mostrare.'],
-    ['Quale rapporto d’immagine, 1,37:1, fu lo standard del sonoro classico?', ['Formato Academy', 'Cinemascope', 'Panoramico 2,39:1'], 'Il formato Academy è quasi quadrato. Il Cinemascope arrivò negli anni Cinquanta.'],
     ['Cos’è il fuori campo?', ['Ciò che esiste nella scena ma non è visibile nell’inquadratura', 'Una ripresa sfocata', 'Un errore di montaggio'], 'Un suono o un personaggio fuori campo suggeriscono lo spazio oltre i bordi dell’immagine.'],
-    ['Chi diresse Ombre rosse (1939), girato nella Monument Valley?', ['John Ford', 'Sergio Leone', 'Howard Hawks'], 'Ford rese la Monument Valley l’immagine del western.'],
     ['Chi firmò le musiche dei western di Sergio Leone?', ['Ennio Morricone', 'Nino Rota', 'Piero Piccioni'], 'Morricone usò fischi, chitarre elettriche e voci come veri personaggi sonori.'],
-    ['Quale film di Fellini (1963) ha per protagonista un regista in crisi creativa?', ['8½', 'La strada', 'La dolce vita'], '8½ è il film dedicato ai blocchi e ai sogni di un regista.'],
     ['Cos’è un MacGuffin, secondo Hitchcock?', ['Un oggetto che muove la trama ma conta poco in sé', 'Un obiettivo grandangolare', 'Un tipo di montaggio veloce'], 'È il pretesto che fa correre i personaggi: i documenti segreti, la valigia, il microfilm.'],
     ['Come si chiama l’effetto di Vertigo che unisce zoom e carrellata in senso opposto?', ['Dolly zoom', 'Match cut', 'Whip pan'], 'Lo sfondo sembra allungarsi o schiacciarsi mentre il soggetto resta uguale.'],
     ['Che cos’è un match cut?', ['Un taglio tra due inquadrature con forme o movimenti simili', 'Un taglio sbagliato', 'Una dissolvenza al nero'], 'Il più celebre è l’osso lanciato che diventa un’astronave in 2001: Odissea nello spazio.'],
-    ['Quale film del 1939 alterna bianco e nero e Technicolor?', ['Il mago di Oz', 'Casablanca', 'Rebecca'], 'In Il mago di Oz il Kansas è in bianco e nero e Oz è a colori.'],
-    ['Chi è la montatrice storica dei film di Martin Scorsese?', ['Thelma Schoonmaker', 'Margaret Booth', 'Anne V. Coates'], 'Schoonmaker ha montato quasi tutti i suoi film dal 1980 e ha vinto tre Oscar.'],
-    ['Quale direttore della fotografia italiano ha vinto tre Oscar, tra cui per Apocalypse Now?', ['Vittorio Storaro', 'Giuseppe Rotunno', 'Dante Spinotti'], 'Storaro ha vinto anche per Reds e L’ultimo imperatore.'],
-    ['Chi fondò il movimento Dogma 95 insieme a Thomas Vinterberg?', ['Lars von Trier', 'Ingmar Bergman', 'Carl Theodor Dreyer'], 'Il Dogma 95 vietava luci artificiali, musica aggiunta e set costruiti.'],
     ['Come si chiama la classificazione delle inquadrature in base alla distanza tra macchina da presa e soggetto?', ['Scala dei campi e dei piani', 'Regola dei terzi', 'Scala cromatica'], 'I campi (campo lunghissimo, lungo, medio) mostrano lo spazio, i piani (piano americano, medio, primo piano, primissimo piano) mostrano la figura umana.'],
     ['Quando si parla di «campo» e quando di «piano»?', ['Il campo si usa per gli spazi e gli ambienti, il piano per la figura umana', 'Il campo è per i colori, il piano per i suoni', 'Sono sinonimi esatti'], 'Nella terminologia italiana il campo descrive quanto ambiente si vede, il piano quanta parte del corpo.'],
     ['Come si chiama l’inquadratura molto ampia in cui la figura umana è un puntino nel paesaggio?', ['Campo lunghissimo', 'Piano medio', 'Primissimo piano'], 'Il campo lunghissimo serve a stabilire il luogo e a far sentire la piccolezza del personaggio.'],
@@ -179,28 +166,54 @@ p.t { margin: 0; color: var(--muted); }
     ['Che effetto ha un grandangolo usato vicino al soggetto?', ['Deforma e accentua la profondità', 'Appiattisce la scena', 'Isola il soggetto con lo sfocato'], 'Il grandangolo allarga lo spazio e esaspera le distanze e le deformazioni.'],
     ['Che cos’è una carrellata laterale?', ['La macchina si sposta parallelamente al soggetto, su binari o carrello', 'La macchina ruota sul cavalletto', 'L’obiettivo cambia focale'], 'La carrellata sposta fisicamente la macchina da presa, a differenza della panoramica.'],
     ['Che cos’è la steadicam?', ['Un sistema di stabilizzazione che permette movimenti fluidi con la macchina portata dall’operatore', 'Un tipo di pellicola', 'Un obiettivo grandangolare'], 'Inventata da Garrett Brown, rende fluido un movimento che a mano sarebbe tremolante.'],
-    ['Quale film di Kubrick del 1980 è celebre per l’uso della Steadicam nei corridoi dell’albergo?', ['Shining', 'Barry Lyndon', '2001: Odissea nello spazio'], 'Il triciclo di Danny inseguito nei corridoi è uno dei suoi esempi più noti.'],
     ['Come si chiama il movimento in cui la macchina ruota verso l’alto o verso il basso sul proprio asse orizzontale?', ['Panoramica verticale (tilt)', 'Carrellata ottica', 'Dolly zoom'], 'La panoramica ruota la macchina senza spostarla: verticale se va su e giù, orizzontale se va a destra e sinistra.'],
     ['Cos’è la gru (crane) nel linguaggio cinematografico?', ['Un braccio meccanico che permette movimenti ampi in altezza', 'Un tipo di luce', 'Un microfono'], 'Permette ad esempio di passare da un dettaglio a un campo lungo con un solo movimento.'],
     ['Cosa comunica di solito la macchina a mano?', ['Instabilità, urgenza e realismo', 'Eleganza e controllo', 'Un punto di vista divino e distaccato'], 'Dà l’impressione di essere dentro l’azione, come in un documentario.'],
     ['Che cos’è la luce principale (key light)?', ['La sorgente più forte, che modella il soggetto', 'La luce che illumina solo lo sfondo', 'La luce che crea il controluce'], 'La key light stabilisce la direzione principale della luce sul volto.'],
     ['A cosa serve la luce di riempimento (fill light)?', ['Ammorbidire le ombre create dalla luce principale', 'Creare un alone attorno ai capelli', 'Illuminare lo sfondo'], 'Meno fill significa più contrasto; più fill significa ombre più morbide.'],
     ['Cos’è il controluce (backlight)?', ['Una luce da dietro che separa il soggetto dallo sfondo e ne disegna i contorni', 'Una luce frontale morbida', 'Una luce dall’alto sull’intera scena'], 'Aiuta a dare profondità e a staccare la figura dal fondo.'],
-    ['Quale sistema usa luce principale, di riempimento e controluce?', ['Illuminazione a tre punti', 'Illuminazione a due punti', 'Illuminazione zenitale'], 'È lo schema base dell’illuminazione cinematografica e televisiva.'],
     ['Che differenza c’è tra luce dura e luce morbida?', ['La dura crea ombre nette, la morbida ombre sfumate', 'La dura è sempre calda, la morbida sempre fredda', 'Non c’è differenza'], 'Una luce dura viene da una sorgente piccola e diretta, una morbida da una sorgente ampia o diffusa.'],
-    ['Quale stile di illuminazione, luminoso e con poche ombre, è tipico di commedie e musical?', ['High-key', 'Low-key', 'Chiaroscuro'], 'L’high-key rende l’atmosfera aperta e rassicurante; il low-key è cupo e drammatico.'],
     ['Cosa si intende per chiaroscuro nel cinema?', ['Forte contrasto tra zone illuminate e zone in ombra', 'Illuminazione uniforme su tutta la scena', 'Uso del solo bianco e nero'], 'Il chiaroscuro viene dalla pittura (Caravaggio) ed è molto usato nel noir e nell’espressionismo.'],
     ['Cos’è l’«ora magica» (golden hour)?', ['Il periodo vicino ad alba e tramonto con luce calda e morbida', 'L’ora di mezzogiorno con luce dura', 'Un tipo di filtro per la cinepresa'], 'Poco tempo a disposizione, ma una luce molto amata dai direttori della fotografia.'],
-    ['Quale film del 1978 di Terrence Malick è celebre per le riprese all’ora magica?', ['I giorni del cielo', 'La sottile linea rossa', 'Il petroliere'], 'Gli spazi aperti del Texas e la fotografia di Nestor Almendros fecero scuola.'],
-    ['In quale unità si misura la temperatura colore della luce?', ['Kelvin', 'Decibel', 'Hertz'], 'Le luci basse in Kelvin sono più calde (arancio), quelle alte più fredde (azzurre).'],
     ['Che effetto emotivo hanno di solito i colori caldi, come rosso, arancio e giallo?', ['Energia, calore, intimità o pericolo', 'Freddezza e distacco', 'Nessuno'], 'I colori freddi, invece, spesso comunicano distanza, calma o tristezza.'],
     ['Cosa fa il color grading in post-produzione?', ['Regola e interpreta i colori dell’immagine per dare uno stile o un’atmosfera', 'Sostituisce gli attori', 'Registra i suoni'], 'È una fase creativa quanto la fotografia.'],
-    ['Quale film di Spielberg del 1993 è quasi tutto in bianco e nero, con un cappotto rosso come unico colore?', ['Schindler’s List', 'Salvate il soldato Ryan', 'Lo squalo'], 'Il rosso del cappotto della bambina diventa un simbolo.'],
     ['Cos’è una palette cromatica?', ['L’insieme dei colori dominanti scelti per un film', 'Un tipo di obiettivo', 'Un programma di montaggio'], 'Colori coerenti aiutano a costruire l’atmosfera e il significato.'],
     ['Cosa significa desaturare un’immagine?', ['Ridurre l’intensità dei colori', 'Aumentare il contrasto', 'Aggiungere grana'], 'Un’immagine desaturata sembra più spenta, fredda o malinconica.'],
+    ['Cos’era lo studio system di Hollywood?', ['Il sistema in cui pochi grandi studi controllavano produzione, distribuzione e sale', 'Un metodo di recitazione', 'Un tipo di montaggio'], 'Era dominante dagli anni Venti agli anni Cinquanta.'],
+    ['Cos’è il montaggio invisibile?', ['Un montaggio che non attira l’attenzione e rende fluida la narrazione', 'Un montaggio senza tagli', 'Un montaggio fatto senza computer'], 'È lo stile classico di Hollywood: lo spettatore segue la storia e dimentica i tagli.'],
+    ['Cos’è il raccordo sul movimento?', ['Un taglio fatto durante un gesto, che fa sembrare continua l’azione', 'Un taglio tra due luoghi lontani', 'Una dissolvenza al nero'], 'Il movimento nasconde il taglio e dà continuità.'],
+    ['Cosa succede se la macchina supera la linea dei 180 gradi tra due inquadrature?', ['I personaggi sembrano invertire le posizioni, disorientando lo spettatore', 'L’immagine diventa sfocata', 'Il suono si interrompe'], 'Per questo si resta sullo stesso lato dell’asse d’azione.'],
+    ['Cos’è un’ellissi nel montaggio?', ['Un salto temporale che omette parte dell’azione', 'Un’inquadratura ovale', 'Un effetto sonoro'], 'L’ellissi permette di raccontare anni in pochi secondi.'],
+    ['Che cos’è il montaggio intellettuale di Ejzenštejn?', ['Accostare immagini per produrre un concetto nuovo', 'Alternare due azioni simultanee', 'Nascondere i tagli'], 'Due immagini accostate generano un significato che nessuna ha da sola.'],
+    ['Cos’è una soggettiva?', ['Un’inquadratura che mostra ciò che vede un personaggio', 'Un’inquadratura sempre in primo piano', 'Un’inquadratura senza montaggio'], 'La macchina da presa prende il posto degli occhi del personaggio.'],
+    ['Cosa comprende la messa in scena (mise-en-scène)?', ['Tutto ciò che sta davanti alla macchina: scenografia, costumi, luci, recitazione', 'Solo il montaggio finale', 'Solo la colonna sonora'], 'Il termine viene dal teatro: è l’organizzazione dello spazio di scena.'],
+    ['Che differenza c’è tra zoom e carrellata?', ['Lo zoom cambia la focale senza spostare la macchina, la carrellata sposta la macchina', 'Sono la stessa cosa', 'Lo zoom sposta la macchina, la carrellata cambia la focale'], 'Con la carrellata cambia la prospettiva, con lo zoom no.'],
+  ];
+  var QS_MED = [
+    ['Quale sistema sonoro usò Il cantante di jazz (1927)?', ['Il Vitaphone, con il suono registrato su disco', 'Il Dolby Stereo', 'Il suono ottico sulla pellicola'], 'Il Vitaphone sincronizzava la proiezione con dischi separati. Il suono ottico sulla pellicola arrivò poco dopo.'],
+    ['Chi scrisse le didascalie di Cabiria (1914)?', ['Gabriele D’Annunzio', 'Luigi Pirandello', 'Italo Svevo'], 'D’Annunzio firmò le didascalie e il film lanciò il kolossal storico italiano.'],
+    ['Quale film di Ejzenštejn contiene la sequenza della scalinata di Odessa?', ['La corazzata Potëmkin', 'Sciopero!', 'Ottobre'], 'La corazzata Potëmkin è del 1925 e usa il montaggio delle attrazioni.'],
+    ['Quale film del 2002 di Sokurov è girato in un unico piano sequenza senza tagli?', ['Arca russa', 'Nodo alla gola', 'Birdman'], 'Arca russa è un vero piano sequenza di circa 96 minuti. Nodo alla gola e Birdman nascondono i tagli.'],
+    ['Chi scrisse la sceneggiatura di Ladri di biciclette (1948) insieme ad altri?', ['Cesare Zavattini', 'Tonino Guerra', 'Ennio Flaiano'], 'Zavattini è il grande teorico e sceneggiatore del neorealismo.'],
+    ['Quale film di Truffaut, del 1959, ha come protagonista Antoine Doinel?', ['I 400 colpi', 'Jules e Jim', 'Fahrenheit 451'], 'I 400 colpi è uno dei film che aprono la Nouvelle Vague.'],
+    ['Quale film di Godard (1960) è famoso per i jump cut?', ['Fino all’ultimo respiro', 'Il disprezzo', 'Questa è la mia vita'], 'I jump cut spezzano la continuità e rompono le regole del montaggio classico.'],
+    ['Quale film di Orson Welles (1941) è famoso per la profondità di campo del direttore della fotografia Gregg Toland?', ['Quarto potere', 'L’infernale Quinlan', 'Il processo'], 'In Quarto potere primo piano e sfondo restano nitidi insieme.'],
+    ['Cos’è stato il Codice Hays?', ['Un codice di autocensura dei film di Hollywood', 'Un premio per i registi', 'Un formato di pellicola'], 'Fu applicato dal 1934 e controllò per decenni cosa si poteva mostrare.'],
+    ['Quale rapporto d’immagine, 1,37:1, fu lo standard del sonoro classico?', ['Formato Academy', 'Cinemascope', 'Panoramico 2,39:1'], 'Il formato Academy è quasi quadrato. Il Cinemascope arrivò negli anni Cinquanta.'],
+    ['Chi diresse Ombre rosse (1939), girato nella Monument Valley?', ['John Ford', 'Sergio Leone', 'Howard Hawks'], 'Ford rese la Monument Valley l’immagine del western.'],
+    ['Quale film di Fellini (1963) ha per protagonista un regista in crisi creativa?', ['8½', 'La strada', 'La dolce vita'], '8½ è il film dedicato ai blocchi e ai sogni di un regista.'],
+    ['Quale film del 1939 alterna bianco e nero e Technicolor?', ['Il mago di Oz', 'Casablanca', 'Rebecca'], 'In Il mago di Oz il Kansas è in bianco e nero e Oz è a colori.'],
+    ['Chi è la montatrice storica dei film di Martin Scorsese?', ['Thelma Schoonmaker', 'Margaret Booth', 'Anne V. Coates'], 'Schoonmaker ha montato quasi tutti i suoi film dal 1980 e ha vinto tre Oscar.'],
+    ['Quale direttore della fotografia italiano ha vinto tre Oscar, tra cui per Apocalypse Now?', ['Vittorio Storaro', 'Giuseppe Rotunno', 'Dante Spinotti'], 'Storaro ha vinto anche per Reds e L’ultimo imperatore.'],
+    ['Chi fondò il movimento Dogma 95 insieme a Thomas Vinterberg?', ['Lars von Trier', 'Ingmar Bergman', 'Carl Theodor Dreyer'], 'Il Dogma 95 vietava luci artificiali, musica aggiunta e set costruiti.'],
+    ['Quale film di Kubrick del 1980 è celebre per l’uso della Steadicam nei corridoi dell’albergo?', ['Shining', 'Barry Lyndon', '2001: Odissea nello spazio'], 'Il triciclo di Danny inseguito nei corridoi è uno dei suoi esempi più noti.'],
+    ['Quale sistema usa luce principale, di riempimento e controluce?', ['Illuminazione a tre punti', 'Illuminazione a due punti', 'Illuminazione zenitale'], 'È lo schema base dell’illuminazione cinematografica e televisiva.'],
+    ['Quale stile di illuminazione, luminoso e con poche ombre, è tipico di commedie e musical?', ['High-key', 'Low-key', 'Chiaroscuro'], 'L’high-key rende l’atmosfera aperta e rassicurante; il low-key è cupo e drammatico.'],
+    ['Quale film del 1978 di Terrence Malick è celebre per le riprese all’ora magica?', ['I giorni del cielo', 'La sottile linea rossa', 'Il petroliere'], 'Gli spazi aperti del Texas e la fotografia di Nestor Almendros fecero scuola.'],
+    ['In quale unità si misura la temperatura colore della luce?', ['Kelvin', 'Decibel', 'Hertz'], 'Le luci basse in Kelvin sono più calde (arancio), quelle alte più fredde (azzurre).'],
+    ['Quale film di Spielberg del 1993 è quasi tutto in bianco e nero, con un cappotto rosso come unico colore?', ['Schindler’s List', 'Salvate il soldato Ryan', 'Lo squalo'], 'Il rosso del cappotto della bambina diventa un simbolo.'],
     ['Quale colore è il complementare del rosso?', ['Verde', 'Giallo', 'Blu'], 'I colori complementari sono opposti sul cerchio cromatico e creano il massimo contrasto.'],
     ['Quale film di Griffith del 1916 intreccia quattro storie di epoche diverse?', ['Intolerance', 'La nascita di una nazione', 'Giglio infranto'], 'Intolerance è un’opera monumentale del muto, con scenografie colossali.'],
-    ['Cos’era lo studio system di Hollywood?', ['Il sistema in cui pochi grandi studi controllavano produzione, distribuzione e sale', 'Un metodo di recitazione', 'Un tipo di montaggio'], 'Era dominante dagli anni Venti agli anni Cinquanta.'],
     ['Quale metodo di recitazione, ispirato a Stanislavskij, si diffuse a Hollywood con l’Actors Studio?', ['Il Metodo', 'Il Dogma 95', 'La commedia dell’arte'], 'Attori come Marlon Brando e James Dean furono associati al Metodo.'],
     ['Quale film di Hitchcock è famoso per la scena della doccia, montata in oltre cinquanta tagli in pochi secondi?', ['Psycho', 'La finestra sul cortile', 'Vertigo'], 'Il montaggio frenetico e la musica di Herrmann ne fanno una scena memorabile.'],
     ['Chi diresse Blow-Up (1966)?', ['Michelangelo Antonioni', 'Federico Fellini', 'Pier Paolo Pasolini'], 'Blow-Up è un film sull’ambiguità dell’immagine fotografica.'],
@@ -219,22 +232,65 @@ p.t { margin: 0; color: var(--muted); }
     ['Quale film di Fritz Lang (1931) ha come protagonista un assassino interpretato da Peter Lorre?', ['M – Il mostro di Düsseldorf', 'Metropolis', 'I Nibelunghi'], 'È uno dei primi film sonori d’autore, con un uso espressivo dei suoni.'],
     ['Chi diresse Il gabinetto del dottor Caligari (1920)?', ['Robert Wiene', 'F. W. Murnau', 'Fritz Lang'], 'È il manifesto dell’espressionismo tedesco, con scenografie dipinte e distorte.'],
     ['Quale film del 1935 fu il primo lungometraggio interamente a colori in Technicolor a tre colori?', ['Becky Sharp', 'Biancaneve e i sette nani', 'Via col vento'], 'Becky Sharp (1935) aprì la strada al colore a Hollywood.'],
-    ['Cos’è il montaggio invisibile?', ['Un montaggio che non attira l’attenzione e rende fluida la narrazione', 'Un montaggio senza tagli', 'Un montaggio fatto senza computer'], 'È lo stile classico di Hollywood: lo spettatore segue la storia e dimentica i tagli.'],
-    ['Cos’è il raccordo sul movimento?', ['Un taglio fatto durante un gesto, che fa sembrare continua l’azione', 'Un taglio tra due luoghi lontani', 'Una dissolvenza al nero'], 'Il movimento nasconde il taglio e dà continuità.'],
-    ['Cosa succede se la macchina supera la linea dei 180 gradi tra due inquadrature?', ['I personaggi sembrano invertire le posizioni, disorientando lo spettatore', 'L’immagine diventa sfocata', 'Il suono si interrompe'], 'Per questo si resta sullo stesso lato dell’asse d’azione.'],
-    ['Cos’è un’ellissi nel montaggio?', ['Un salto temporale che omette parte dell’azione', 'Un’inquadratura ovale', 'Un effetto sonoro'], 'L’ellissi permette di raccontare anni in pochi secondi.'],
-    ['Che cos’è il montaggio intellettuale di Ejzenštejn?', ['Accostare immagini per produrre un concetto nuovo', 'Alternare due azioni simultanee', 'Nascondere i tagli'], 'Due immagini accostate generano un significato che nessuna ha da sola.'],
-    ['Cos’è una soggettiva?', ['Un’inquadratura che mostra ciò che vede un personaggio', 'Un’inquadratura sempre in primo piano', 'Un’inquadratura senza montaggio'], 'La macchina da presa prende il posto degli occhi del personaggio.'],
-    ['Cosa comprende la messa in scena (mise-en-scène)?', ['Tutto ciò che sta davanti alla macchina: scenografia, costumi, luci, recitazione', 'Solo il montaggio finale', 'Solo la colonna sonora'], 'Il termine viene dal teatro: è l’organizzazione dello spazio di scena.'],
-    ['Che differenza c’è tra zoom e carrellata?', ['Lo zoom cambia la focale senza spostare la macchina, la carrellata sposta la macchina', 'Sono la stessa cosa', 'Lo zoom sposta la macchina, la carrellata cambia la focale'], 'Con la carrellata cambia la prospettiva, con lo zoom no.'],
     ['Chi fu il pioniere del trucco cinematografico e della fantasia nel primo cinema francese?', ['Georges Méliès', 'Louis Lumière', 'Charles Pathé'], 'Méliès, ex illusionista, creò il cinema di finzione fantastica.'],
     ['Quale invenzione di Edison permetteva a una sola persona alla volta di vedere un film?', ['Il Kinetoscopio', 'Il Cinématographe', 'Il Vitaphone'], 'I Lumière invece proiettarono davanti a un pubblico, con il Cinématographe.'],
     ['In quale data i Lumière organizzarono la prima proiezione pubblica a pagamento a Parigi?', ['28 dicembre 1895', '14 luglio 1889', '1 gennaio 1900'], 'Fu al Salon Indien del Grand Café, il 28 dicembre 1895: per questo si dice che il cinema nasce in quella data.'],
     ['Quale film del 1903 di Edwin S. Porter è considerato tra i primi a usare un montaggio narrativo?', ['Il grande assalto al treno', 'La nascita di una nazione', 'Intolerance'], 'Alterna ambienti diversi per raccontare una storia.'],
     ['Chi diresse La nascita di una nazione (1915)?', ['D. W. Griffith', 'Cecil B. DeMille', 'Erich von Stroheim'], 'Fu innovativo nel linguaggio ma criticato per il contenuto razzista.'],
     ['Quale film del 1936 di Charlie Chaplin critica la catena di montaggio?', ['Tempi moderni', 'Il monello', 'Luci della città'], 'Tempi moderni è quasi muto, con suoni e musica sincronizzati.'],
-    ['Quale rivista francese ospitava le critiche dei futuri registi della Nouvelle Vague?', ['Cahiers du cinéma', 'Positif', 'Sight & Sound'], 'Truffaut, Godard e Rohmer scrissero lì prima di passare alla regia.']
+    ['Quale rivista francese ospitava le critiche dei futuri registi della Nouvelle Vague?', ['Cahiers du cinéma', 'Positif', 'Sight & Sound'], 'Truffaut, Godard e Rohmer scrissero lì prima di passare alla regia.'],
+    ['Quanto può durare al massimo un cortometraggio secondo le regole dell’Academy (gli Oscar)?', ['40 minuti, titoli di coda compresi', '10 minuti', '90 minuti'], 'Per l’Academy il cortometraggio dura fino a 40 minuti, titoli di coda inclusi.'],
+    ['A quanti fotogrammi al secondo si girava di solito nel cinema muto?', ['Tra 16 e 18', '24', '30'], 'Il muto girava a velocità variabile, in genere 16-18 fotogrammi al secondo. Il 24 arrivò con il sonoro.'],
+    ['Secondo la leggenda, come scoprì Méliès il trucco della sostituzione (stop trick)?', ['La cinepresa si inceppò durante una ripresa in strada', 'Lo imparò da Edison', 'Lo inventò per Viaggio nella Luna'], 'Si racconta che un inceppamento facesse comparire un carro funebre al posto di un autobus: da lì nacquero molti trucchi.'],
+    ['Chi era il volto inquadrato nell’esperimento di Kuleshov?', ['Ivan Mozžuchin', 'Vsevolod Pudovkin', 'Sergej Ejzenštejn'], 'Kuleshov usò lo stesso primo piano dell’attore Mozžuchin accostato a immagini diverse.'],
+    ['Quale film di Murnau (1924), con Emil Jannings, è famoso per la camera mobile e “scatenata” di Karl Freund?', ['L’ultima risata', 'Nosferatu', 'Faust'], 'L’ultima risata (Der letzte Mann) è celebre per i movimenti di macchina liberi della cinepresa di Freund.'],
+    ['Chi diresse L’uomo con la macchina da presa (1929), film sperimentale sul montaggio e sulla città?', ['Dziga Vertov', 'Aleksandr Dovženko', 'Lev Kuleshov'], 'Vertov teorizzò il “cine-occhio” e girò il film con il fratello Michail Kaufman, operatore.'],
+    ['Chi diresse Il gabinetto del dottor Caligari (1920), manifesto dell’espressionismo tedesco?', ['Robert Wiene', 'F. W. Murnau', 'Fritz Lang'], 'Robert Wiene firmò Caligari, con scenografie dipinte e distorte.'],
+    ['Chi progettò materialmente il Kinetoscopio per conto di Edison?', ['William K. L. Dickson', 'Louis Le Prince', 'Eadweard Muybridge'], 'Dickson era il collaboratore di Edison che sviluppò il Kinetoscopio e la pellicola a 35 mm.'],
+    ['Passando da f/4 a f/2.8, quanta luce in più arriva al sensore?', ['Il doppio (uno stop)', 'Il quadruplo', 'Il 50% in più'], 'Ogni passo della scala dei diaframmi (f/2.8, f/4, f/5.6…) raddoppia o dimezza la luce.'],
+    ['Con una cinepresa a 24 fotogrammi al secondo e angolo di otturazione di 180°, qual è il tempo di posa?', ['1/48 di secondo', '1/24 di secondo', '1/100 di secondo'], 'A 180° l’otturatore è aperto per metà del tempo di ogni fotogramma: 1/(2 × 24) = 1/48.'],
+    ['Con un sensore con fattore di crop 1,5 un obiettivo da 50 mm ha l’inquadratura di quale focale in full frame?', ['Circa 75 mm', 'Circa 33 mm', 'Circa 100 mm'], 'Si moltiplica la focale per il fattore di crop: 50 × 1,5 = 75.'],
+    ['Che cosa dice la “regola dei 30 gradi”?', ['Tra due inquadrature dello stesso soggetto l’angolo di ripresa va cambiato di almeno 30° per evitare un jump cut', 'La cinepresa non può muoversi di più di 30 cm a ripresa', 'Ogni scena deve avere al massimo 30 inquadrature'], 'Se cambi troppo poco angolo o dimensione, il taglio sembra un salto e disturba lo spettatore.'],
+    ['Quale teorico sovietico scrisse Tecnica del film (1926), sostenendo il montaggio come costruzione per piani concatenati?', ['Vsevolod Pudovkin', 'Dziga Vertov', 'Sergej Ejzenštejn'], 'Pudovkin parlava di montaggio costruttivo; Ejzenštejn invece teorizzò il montaggio delle attrazioni.'],
+    ['Quale film di Visconti (1948) fu girato con veri pescatori siciliani di Aci Trezza?', ['La terra trema', 'Ossessione', 'Rocco e i suoi fratelli'], 'La terra trema usa attori non professionisti e il dialetto siciliano: è un caposaldo del neorealismo.'],
+    ['Quale fu il primo film interamente parlato della storia del cinema?', ['Lights of New York (1928)', 'Il cantante di jazz (1927)', 'Alba (Sunrise, 1927)'], 'Il cantante di jazz era solo in parte sonoro; Lights of New York fu il primo lungometraggio tutto parlato.'],
+    ['Quale sistema widescreen anamorfico debuttò nel 1953 con La tunica?', ['CinemaScope', 'Cinerama', 'Todd-AO'], 'La tunica (The Robe) fu il primo film in CinemaScope, con lenti anamorfiche 2:1.'],
+    ['Qual è il primo film del movimento Dogma 95, uscito nel 1998?', ['Festen di Thomas Vinterberg', 'Idioti di Lars von Trier', 'Dancer in the Dark'], 'Festen è il primo film Dogma; Idioti di von Trier è il secondo.'],
+    ['Nella struttura in tre atti di Syd Field, come si chiama l’evento verso il primo quarto del film che sposta la storia nel secondo atto?', ['Primo plot point', 'Midpoint', 'Climax'], 'I plot point sono i punti di svolta che chiudono il primo e il secondo atto.'],
   ];
+  var QS_BOSS = [
+    ['Quale di questi film NON è di James Williamson?', ['Gattino malato (1903)', 'Il grande boccone (1900)', 'Fire! (1901)'], 'Gattino malato è di George Albert Smith. Williamson, della Scuola di Brighton, firmò Il grande boccone e Fire!.'],
+    ['Chi diresse Il bacio nel tunnel (1899)?', ['George Albert Smith', 'James Williamson', 'Edwin S. Porter'], 'Smith, Scuola di Brighton, esempio pionieristico di montaggio narrativo. Williamson girò Il grande boccone e Fire!; Porter The Great Train Robbery.'],
+    ['Quale fu il primo film proiettato nella serata del 28 dicembre 1895 al Grand Café?', ['L’uscita dalle officine Lumière', 'L’arrivo di un treno alla stazione di La Ciotat', 'L’innaffiatore innaffiato'], 'Si cominciò con L’uscita dalle officine Lumière. Il treno di La Ciotat è del 1896 e L’innaffiatore innaffiato è una comica dei Lumière.'],
+    ['Quanti brevi film furono proiettati il 28 dicembre 1895 al Salon indien del Grand Café?', ['Dieci, di circa 45-50 secondi ciascuno', 'Dodici, di circa 2 minuti ciascuno', 'Cinque, di circa 10 minuti ciascuno'], 'Il programma era di dieci vedute da 45-50 secondi: la durata di un rullo di pellicola.'],
+    ['Quale ordine cronologico è quello giusto?', ['Kinetoscopio (1891), Grand Café (1895), Il bacio nel tunnel (1899), Viaggio sulla Luna (1902), The Great Train Robbery (1903)', 'Kinetoscopio (1891), Grand Café (1895), Viaggio sulla Luna (1902), Il bacio nel tunnel (1899), The Great Train Robbery (1903)', 'Grand Café (1895), Kinetoscopio (1891), Il bacio nel tunnel (1899), Viaggio sulla Luna (1902), The Great Train Robbery (1903)'], 'Prima il kinetoscopio di Edison, poi i Lumière, poi Smith (1899), Méliès (1902) e infine Porter (1903).'],
+    ['Quale affermazione su The Great Train Robbery (1903) è corretta?', ['Non usa ancora il montaggio alternato: il salvataggio è mostrato due volte di seguito, dall’interno e poi dall’esterno', 'Alterna con precisione la rapina e l’inseguimento: è un montaggio alternato', 'È girato in una sola inquadratura fissa, come le vedute dei Lumière'], 'Porter racconta una storia recitata da attori, ma non alterna ancora azioni contemporanee: ripete lo stesso salvataggio da due punti di vista.'],
+    ['Quale film di Scorsese cita il primo piano del bandito che spara verso il pubblico di The Great Train Robbery?', ['Quei bravi ragazzi', 'Hugo Cabret', 'Taxi Driver'], 'La citazione è in Quei bravi ragazzi. Hugo Cabret (2011) invece è dedicato a Méliès.'],
+    ['Quale tecnica di Méliès consiste nell’impressionare più immagini sulla stessa pellicola?', ['Sovrimpressione', 'Stop motion', 'Arresto della ripresa'], 'Stop motion = oggetti animati fotogramma per fotogramma. Arresto della ripresa = si ferma la cinepresa, si cambia qualcosa e si riprende.'],
+    ['Chi realizzò quella che è considerata la prima carrellata della storia?', ['Alexandre Promio, da una gondola a Venezia', 'Auguste Lumière, da un treno a La Ciotat', 'Georges Méliès, da un tram a Parigi'], 'Promio, operatore dei Lumière, montò la macchina su una gondola: Panorama del Canal Grande visto da un battello.'],
+    ['Dove Méliès girò Viaggio sulla Luna?', ['Nel suo studio di Montreuil, una serra di vetro piena di luce', 'Nel teatro Robert-Houdin a Parigi', 'Nella Black Maria di Edison a West Orange'], 'Montreuil era il suo teatro di posa con scenografie dipinte. Robert-Houdin era il teatro di illusionismo; la Black Maria è lo studio di Edison.'],
+    ['Quale film del 1900 vede Méliès moltiplicarsi nell’inquadratura e suonare più strumenti insieme?', ['L’homme orchestre', 'Sparizione di una signora al teatro Robert-Houdin', 'Viaggio sulla Luna'], 'L’homme orchestre è del 1900. La Sparizione è del 1896 e Viaggio sulla Luna del 1902.'],
+    ['Che cosa distingueva il kinetoscopio di Edison dal cinematografo dei Lumière?', ['Il kinetoscopio si guardava da un oculare, una persona alla volta; il cinematografo era anche proiettore', 'Il kinetoscopio proiettava su schermo e usava pellicola da 16 mm; il cinematografo no', 'Il cinematografo era solo una macchina da presa: il proiettore era un apparecchio separato'], 'Il cinematografo è insieme macchina da presa e proiettore e permette la visione collettiva. Edison usò per primo la pellicola da 35 mm.'],
+    ['Che cosa dicono gli appunti sugli spettatori che fuggono davanti al treno de L’arrivo di un treno alla stazione di La Ciotat?', ['È una leggenda famosa, ma non ci sono prove storiche solide', 'È documentato dai giornali del 1896', 'Successe davvero alla prima del 28 dicembre 1895'], 'Il cinema suscitava reazioni mai viste, ma la fuga in sala è un racconto senza prove solide.'],
+    ['In una scena un personaggio usa un vecchio orologio che serve solo in quella scena e recita un ruolo. Di che fabbisogno si tratta?', ['Fabbisogno di scena specifico', 'Fabbisogno di scena obbligato', 'Fabbisogno di scena generico'], 'Specifico = oggetti necessari soltanto a quella scena; recita un ruolo.'],
+    ['La giacca sporca di sangue che il personaggio indossa nella scena precedente e in quella successiva è...', ['Fabbisogno di scena obbligato', 'Fabbisogno di scena specifico', 'Fabbisogno di scena generico'], 'Obbligato = oggetti presenti nella scena precedente e successiva: serve il raccordo.'],
+    ['In una scena ambientata in aula, i banchi e la lavagna che caratterizzano l’ambiente sono...', ['Fabbisogno di scena generico', 'Fabbisogno di scena specifico', 'Fabbisogno tecnico'], 'Generico = elementi scenici che caratterizzano l’ambiente, come i banchi di una scuola.'],
+    ['Un microfono boom e un faro sul set sono...', ['Fabbisogno tecnico', 'Fabbisogno di scena specifico', 'Fabbisogno di scena generico'], 'Il fabbisogno tecnico è l’attrezzatura che non si vede nel film: luci, macchine da presa, microfoni.'],
+    ['Chi compila il foglio di spoglio?', ['L’organizzatore insieme all’aiuto regista', 'Il regista insieme allo sceneggiatore', 'La segretaria di edizione insieme al fonico'], 'Il foglio di spoglio (uno per scena) è redatto dall’organizzatore e dall’aiuto regista.'],
+    ['Qual è la differenza tra dettaglio e particolare?', ['Dettaglio = un oggetto; particolare = una parte del corpo', 'Dettaglio = una parte del corpo; particolare = un oggetto', 'Sono sinonimi: indicano la stessa inquadratura strettissima'], 'Un dettaglio mostra un oggetto (una chiave), un particolare una parte del corpo (una mano).'],
+    ['Quale affermazione su campo e piano è corretta?', ['Il campo dà importanza all’ambiente, il piano alla persona', 'Il campo dà importanza alla persona, il piano all’ambiente', 'Campo e piano sono sinonimi'], 'Campo lungo, campo medio: contano i luoghi. Piano americano, primo piano: conta il personaggio.'],
+    ['Quale definizione è corretta?', ['Alternato: azioni contemporanee in luoghi diversi; parallelo: azioni non contemporanee accostate per confronto', 'Alternato: azioni non contemporanee accostate per confronto; parallelo: azioni contemporanee in luoghi diversi', 'Alternato: stessa azione da due angolazioni; parallelo: stessa azione a velocità diverse'], 'Attenzione a non scambiarli: l’alternato racconta due azioni che avvengono nello stesso momento.'],
+    ['Quale definizione è corretta?', ['Shooting script = sceneggiatura tecnica in griglia; shot list = elenco delle inquadrature nell’ordine in cui si girano', 'Shooting script = elenco delle inquadrature nell’ordine di ripresa; shot list = sceneggiatura tecnica in griglia', 'Sono lo stesso documento con due nomi'], 'La shot list segue l’ordine di ripresa, che spesso non è quello del film.'],
+    ['Qual è l’ordine corretto di sviluppo di una storia sulla carta?', ['Soggetto, scaletta, trattamento, sceneggiatura', 'Scaletta, soggetto, trattamento, sceneggiatura', 'Soggetto, trattamento, scaletta, sceneggiatura'], 'Il trattamento allarga il soggetto seguendo la scaletta, quindi viene dopo entrambi.'],
+    ['Secondo la regola dei 180°, la macchina da presa resta sempre...', ['Da un solo lato della linea dell’azione', 'Da un solo lato dell’asse ottico', 'Entro 180° dall’asse ottico'], 'La linea dell’azione collega i soggetti della scena; l’asse ottico è invece il punto di vista della macchina.'],
+    ['Quale documento è il programma di una singola giornata di riprese, con gli orari di convocazione?', ['Ordine del giorno', 'Piano di lavorazione', 'Spoglio sinottico'], 'Il piano di lavorazione è il calendario di tutte le riprese per location; lo spoglio sinottico è la tabella delle scene per reparto.'],
+    ['Il trailer e il teaser: quale affermazione è corretta?', ['Il teaser è una versione ancora più corta del trailer', 'Il trailer è una versione ancora più corta del teaser', 'Sono sinonimi'], 'Il trailer è il breve montaggio promozionale; il teaser è più breve ancora.'],
+    ['A 25 fotogrammi al secondo con otturatore a 180°, qual è il tempo di esposizione?', ['1/50 di secondo', '1/48 di secondo', '1/25 di secondo'], 'Si raddoppia il frame rate: 25 fps → 1/50. Il 1/48 vale per i 24 fps del cinema.'],
+    ['A 50 fotogrammi al secondo con otturatore a 180°, qual è il tempo di esposizione?', ['1/100 di secondo', '1/50 di secondo', '1/96 di secondo'], '1/(2 × 50) = 1/100. Il 1/96 sarebbe a 48 fps.'],
+    ['Un obiettivo da 25 mm su un sensore Micro Quattro Terzi (fattore di crop 2) equivale a quale focale in full frame?', ['50 mm', '37,5 mm', '12,5 mm'], 'Si moltiplica per il crop, non si divide: 25 × 2 = 50. Il 37,5 mm sarebbe con crop 1,5.'],
+  ];
+  var QS = QS_EASY.concat(QS_MED, QS_BOSS);
+
   var POOL = [
     { n: 'Più forza', d: 'Tutti i tuoi attacchi fanno 3 danni in più.', f: function () { P.atk += 3; } },
     { n: 'Più cuore', d: '+20 punti vita massimi e ti curi di 20.', f: function () { P.maxHp += 20; P.hp = Math.min(P.maxHp, P.hp + 20); } },
@@ -246,11 +302,14 @@ p.t { margin: 0; color: var(--muted); }
     { n: 'Corso di montaggio', d: 'La Cura guarisce 10 punti vita in più.', f: function () { P.healBonus += 10; } }
   ];
 
-  var P = null, E = null, enc = 0, deck = [], busy = false, fx = { hHit: 0, eHit: 0, hAtk: 0, eAtk: 0, pulse: 0 }, nums = [];
+  var fin = false, P = null, E = null, enc = 0, deck = [], busy = false, fx = { hHit: 0, eHit: 0, hAtk: 0, eAtk: 0, pulse: 0 }, nums = [];
 
+  var decks = [[], [], []];
+  function lvIdx() { return Math.max(0, DIFFS.indexOf(LV)); }
   function nextQ() {
-    if (!deck.length) deck = shuffle(QS);
-    return deck.pop();
+    var t = lvIdx(), src = [QS_EASY, QS_MED, QS_BOSS][t];
+    if (!decks[t].length) decks[t] = shuffle(src);
+    return decks[t].pop();
   }
 
   /* ---------- interfaccia ---------- */
@@ -264,7 +323,7 @@ p.t { margin: 0; color: var(--muted); }
     return m.t + ': ' + d;
   }
   function updateUI() {
-    $('scene').textContent = 'Scena ' + (enc + 1) + ' di ' + ENEMIES.length;
+    $('scene').textContent = 'Scena ' + (enc + 1) + ' di ' + ENEMIES.length + (enc > 0 && P ? ' · ' + RANKS[enc - 1] : '');
     if (E) {
       $('ecard').hidden = false; $('ename').textContent = E.n; $('etxt').textContent = E.hp + ' / ' + E.maxHp;
       $('ebar').firstChild.style.width = (100 * E.hp / E.maxHp) + '%';
@@ -297,7 +356,7 @@ p.t { margin: 0; color: var(--muted); }
   var LV = DIFFS[1];
 
   function showStart() {
-    $('ecard').hidden = true; $('hcard').hidden = true; P = null; $('scene').textContent = '';
+    clearTimeout(idleT); fin = false; $('ecard').hidden = true; $('hcard').hidden = true; P = null; $('scene').textContent = '';
     var d0 = ENEMIES[ENEMIES.length - 1];
     E = { n: d0.n, art: 'devil', boss: true, hp: d0.hp, maxHp: d0.hp, moves: d0.moves, i: 0, f: '' };
     shout('Sfidami, se osi!', 1e9);
@@ -328,7 +387,7 @@ p.t { margin: 0; color: var(--muted); }
     if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} }
     if (ac && ac.resume) ac.resume();
     P = { cls: c, hp: c.hp, maxHp: c.hp, en: c.en, maxEn: c.en, atk: c.atk, crit: c.crit, heal: c.heal, gf: c.gf, guard: false, fifty: LV.fifty, healBonus: 0 };
-    enc = 0; deck = shuffle(QS); startFight();
+    enc = 0; decks = [[], [], []]; startFight();
   }
 
   function startFight() {
@@ -339,6 +398,25 @@ p.t { margin: 0; color: var(--muted); }
     showActions();
   }
 
+  var idleT = null, WAIT_ACTION = [5000, 2000, 2000], WAIT_Q = [20000, 15000, 15000];
+  function dm(n) { return Math.max(1, Math.round(n * LV.dmg)); }
+  var EVENTS = [
+    { say: 'Vai dal preside! Subito!', log: 'Il Prof. Malato ti manda dal preside: perdi 1 energia e prendi una nota.', f: function () { P.en = Math.max(0, P.en - 1); hurtHero(dm(6)); } },
+    { say: 'Niente ricreazione per te!', log: 'Il Prof. Malato ti toglie la ricreazione: perdi 2 energia.', f: function () { P.en = Math.max(0, P.en - 2); } },
+    { say: 'Convoco i tuoi genitori!', log: 'Il Prof. Malato convoca i tuoi genitori.', f: function () { hurtHero(dm(10)); } },
+    { say: 'Ti metto 2: mi sei antipatico!', log: 'Il Prof. Malato ti mette 2 perché gli sei antipatico.', f: function () { hurtHero(dm(7)); } }
+  ];
+  function surprise() {
+    var ev = EVENTS[rnd(0, EVENTS.length - 1)]; fx.eAtk = 0.3; log(ev.log); ev.f(); shout(ev.say, 2800); laugh(); updateUI();
+  }
+  async function idle() {
+    if (busy || !P || !E || E.hp <= 0) return;
+    var me = E; busy = true; panel([]); surprise(); await wait(1300);
+    if (E !== me || fin || !P) return;
+    if (P.hp <= 0) return endRun(false);
+    busy = false; showActions();
+  }
+
   function showActions() {
     var heal = Math.round((20 + P.healBonus) * P.heal);
     var g = h('div', 'grid');
@@ -347,18 +425,22 @@ p.t { margin: 0; color: var(--muted); }
     var c = btn('Difesa', 'Ti ripari: in questo turno subisci metà dei danni. Ricarichi 1 energia.', function () { act('guard'); });
     var d = btn('Cura', 'Recuperi ' + heal + ' punti vita. Costa 3 energia.', function () { act('heal'); }); d.disabled = P.en < 3 || P.hp >= P.maxHp;
     [a, t, c, d].forEach(function (x) { g.appendChild(x); });
-    panel([g]);
+    var wa = WAIT_ACTION[lvIdx()] / 1000;
+    panel([g, h('p', 't', 'Sbrigati: se aspetti più di ' + wa + ' secondi il Prof. Malato interviene!')]);
+    clearTimeout(idleT); idleT = setTimeout(idle, WAIT_ACTION[lvIdx()]);
   }
 
   function ask(q) {
     return new Promise(function (resolve) {
-      var correct = q[1][0], opts = shuffle(q[1]), nodes = [h('p', 'q', q[0])], buttons = [], answered = false;
+      var correct = q[1][0], opts = shuffle(q[1]), nodes = [h('p', 't', 'Domanda ' + ['facile', 'media', 'da boss'][lvIdx()]), h('p', 'q', q[0])], buttons = [], answered = false;
       var wrap = h('div', ''); wrap.style.display = 'grid'; wrap.style.gap = '8px';
       opts.forEach(function (o) {
         var b = btn(o, '', function () { choose(o, b); }); buttons.push([o, b]); wrap.appendChild(b);
       });
+      nodes.push(h('p', 't', 'Hai ' + (WAIT_Q[lvIdx()] / 1000) + ' secondi per rispondere.'));
       nodes.push(wrap);
       var fb = null;
+      var qT = setTimeout(function () { if (!answered) choose(null, null); }, WAIT_Q[lvIdx()]);
       if (P.fifty > 0) {
         fb = btn('Aiuto del pubblico (' + P.fifty + ')', 'Toglie una risposta sbagliata.', function () {
           if (answered) return; P.fifty--; fb.disabled = true; fb.firstChild.textContent = 'Aiuto usato';
@@ -369,13 +451,13 @@ p.t { margin: 0; color: var(--muted); }
       }
       panel(nodes);
       function choose(o, b) {
-        if (answered) return; answered = true;
+        if (answered) return; answered = true; clearTimeout(qT);
         var ok = o === correct;
         buttons.forEach(function (x) { x[1].disabled = true; if (x[0] === correct) x[1].classList.add('ok'); });
-        if (!ok) { b.classList.add('bad'); shout(pickLine(), 4500); laugh(); }
+        if (!ok) { if (b) b.classList.add('bad'); if (o === null) surprise(); else { shout(pickLine(), 4500); laugh(); } }
         if (fb) fb.disabled = true;
         sfx(ok ? 700 : 180, ok ? 1100 : 90, 0.25, ok ? 'triangle' : 'sawtooth', 0.06);
-        var ex = h('p', 'ex', (ok ? 'Giusto! ' : 'Il Prof. Malato ride: «' + lastLine + '» ') + q[2]);
+        var ex = h('p', 'ex', (ok ? 'Giusto! ' : o === null ? 'Tempo scaduto! ' : 'Il Prof. Malato ride: «' + lastLine + '» ') + q[2]);
         wrap.parentNode.insertBefore(ex, fb || null);
         var go = btn(ok ? 'Colpisci!' : 'Continua', '', function () { resolve(ok); }, 'go');
         if (fb) fb.hidden = true;
@@ -392,6 +474,7 @@ p.t { margin: 0; color: var(--muted); }
     'Il tuo futuro? Un bel debito formativo!', 'Ti segno un bel due sul registro!', 'Scrivi cento volte: non disturberò il Prof. Malato!',
     'Chiamo i tuoi genitori... tutti e due!', 'La tua media scende, come la tua dignità!', 'Ti sbatto fuori dal set!', 'Ti boccio e ti rimando a casa!',
     'Nessuno può battere il Prof. Malato!', 'Sono imbattibile: ho il registro dalla mia parte!', 'Arrenditi: io qui comando da trent’anni!'];
+  var LOW_LINES = ['Vai a dormire, che hai sonno!', 'Tornatene a casa, baby!', 'Hai gli occhi che si chiudono: a nanna!', 'Sei stanco, piccolo? Il letto ti aspetta!'];
   var lastHit = '';
   function pickHit() { var l; do { l = HIT_LINES[rnd(0, HIT_LINES.length - 1)]; } while (l === lastHit && HIT_LINES.length > 1); lastHit = l; return l; }
   function maskFor(n) { return n === 0 ? 0 : ((n - 1) % 5) + 1; }
@@ -415,13 +498,14 @@ p.t { margin: 0; color: var(--muted); }
     P.hp = Math.max(0, P.hp - d); fx.hHit = 0.35; num('-' + d, 'h', '#ff8a7a'); sfx(200, 70, 0.25, 'sawtooth', 0.06); updateUI();
     if (P.hp > 0) {
       P.streak = (P.streak || 0) + 1;
-      if (P.streak >= 2) { shout('Ti abbuffettio tuttə!', 3500); P.streak = 0; } else shout(pickHit(), 3200);
+      if (P.hp <= P.maxHp * 0.35 && Math.random() < 0.6) shout(LOW_LINES[rnd(0, LOW_LINES.length - 1)], 3500);
+      else if (P.streak >= 2) { shout('Ti distruggo!', 3500); P.streak = 0; } else shout(pickHit(), 3200);
       laugh();
     }
   }
 
   async function act(kind) {
-    if (busy) return; busy = true; var d;
+    if (busy) return; busy = true; var d; clearTimeout(idleT);
     fx.hAtk = 0.3;
     if (kind === 'basic') {
       d = P.atk + rnd(0, 3);
@@ -430,6 +514,7 @@ p.t { margin: 0; color: var(--muted); }
     } else if (kind === 'tech') {
       P.en -= 2; updateUI();
       var ok = await ask(nextQ());
+      if (P.hp <= 0) return endRun(false);
       if (ok) { d = Math.round(P.atk * 2.2) + rnd(0, 3); log('Tecnica riuscita!'); } else { d = Math.max(2, Math.round(P.atk * 0.4)); log('Hai sbagliato: il Prof. Malato ride, «' + lastLine + '»'); }
       fx.hAtk = 0.3; await wait(300); hurtEnemy(d);
     } else if (kind === 'guard') {
@@ -464,7 +549,7 @@ p.t { margin: 0; color: var(--muted); }
   async function winFight() {
     log('Hai sconfitto ' + E.n + '!'); sfx(520, 1040, 0.5, 'triangle', 0.07); updateUI();
     await wait(1000);
-    if (enc === ENEMIES.length - 1) return endRun(true);
+    if (enc === ENEMIES.length - 1) return finale();
     P.hp = Math.min(P.maxHp, P.hp + 10); P.en = P.maxEn; showTaunt();
   }
 
@@ -484,9 +569,15 @@ p.t { margin: 0; color: var(--muted); }
     panel([btn('Avanti', '', showReward, 'go')]);
   }
 
+  var RANKS = ['Comparsa', 'Stagista del set', 'Segretario di edizione', 'Aiuto regista', 'Operatore di macchina', 'Direttore della fotografia', 'Regista emergente', 'Regista da festival', 'Candidato all’Oscar'];
+  var MSGS = ['Bravissimo, hai superato il livello 1!', 'Ottimo lavoro, livello 2 superato!', 'Grande! Livello 3 superato!', 'Bene così: livello 4 superato!',
+    'Sei a metà strada: livello 5 superato!', 'Fortissimo! Livello 6 superato: il Prof. Malato inizia a sudare.', 'Incredibile! Livello 7 superato!',
+    'Sei una macchina: livello 8 superato!', 'Quasi un maestro! Livello 9 superato: manca solo l’ultimo scontro.'];
+  function stars(n) { var t = ''; for (var i = 0; i < ENEMIES.length; i++) t += i < n ? '★' : '☆'; return t; }
   function showReward() {
-    log('');
-    var picks = shuffle(POOL).slice(0, 3), nodes = [h('p', 'big', 'Hai battuto il Prof. Malato!'),
+    log(''); sfx(380 + enc * 45, 760 + enc * 60, 0.35, 'triangle', 0.06);
+    var badge = h('div', 'card credits'); badge.appendChild(h('p', 'k', 'Nuovo riconoscimento')); badge.appendChild(h('p', 'big', stars(enc + 1))); badge.appendChild(h('p', '', RANKS[enc]));
+    var picks = shuffle(POOL).slice(0, 3), nodes = [h('p', 'big', MSGS[enc]), badge,
       h('p', 't', 'Quadro ' + (enc + 1) + ' di ' + ENEMIES.length + ' superato. Scegli un premio per il prossimo quadro:')];
     picks.forEach(function (p) {
       nodes.push(btn(p.n, p.d, function () { p.f(); enc++; startFight(); }));
@@ -495,8 +586,41 @@ p.t { margin: 0; color: var(--muted); }
     panel(nodes);
   }
 
+  function fanfare() { [0, 180, 360, 600].forEach(function (d, i) { setTimeout(function () { sfx(440 + i * 110, 660 + i * 130, 0.35, 'triangle', 0.07); }, d); }); }
+
+  function finale() {
+    clearTimeout(idleT); busy = true; $('ecard').hidden = true; E.ko = false; E.hp = 1; panel([]);
+    var steps = [
+      { say: 'Nooo! Non può finire così…', log: 'Il Prof. Malato barcolla e si tiene la testa. Poi, in una nuvola di brillantini…' },
+      { say: 'Che bello, hai vinto! Congratulazioni!', log: 'Il Prof. Malato si trasforma in una principessa e applaude felice.', morph: true },
+      { say: 'Sei riuscito a vincere contro tutte le mie maschere!', log: 'Drago, attore del muto, alieno, ballerina, supereroe: erano tutti lui, per mettere alla prova quello che hai imparato.' },
+      { say: 'Piani, montaggio, regola dei 180°: esame superato!', log: 'La verifica finale è andata benissimo. Voto: 10 e lode.' },
+      { say: 'Tutti in sala: stasera c’è la prima!', log: 'Il film esce senza tagli e il pubblico applaude in piedi.', party: true }
+    ];
+    var i = 0;
+    function step() {
+      var st = steps[i]; say = null; log(st.log); shout(st.say, 1e9);
+      if (st.morph) { E.mask = 6; fin = true; num('Puff!', 'e', '#ff9ccb'); fanfare(); }
+      else if (st.party) { fin = true; fanfare(); } else sfx(300 + i * 80, 500 + i * 80, 0.25, 'triangle', 0.05);
+      panel([btn(i < steps.length - 1 ? 'Avanti' : 'Titoli di coda', '', function () { i++; if (i < steps.length) step(); else credits(); }, 'go')]);
+    }
+    step();
+  }
+
+  function credits() {
+    say = null; log('');
+    var lines = [['k', 'Titoli di coda'], ['', 'Nel ruolo di eroe: ' + P.cls.n], ['', 'Livello: ' + LV.n], ['', 'Con: tutta la classe, nel ruolo dei protagonisti'],
+      ['', 'Cattivo, maschere varie e principessa finale: il Prof. Malato'], ['', 'Effetti speciali: pochi, il budget era finito'],
+      ['', 'Nessuna verifica è stata maltrattata durante le riprese'], ['k', 'Ciak d’oro come miglior film'], ['', 'Riconoscimento finale: Leggenda del cinema ' + stars(ENEMIES.length)]];
+    var box = h('div', 'card credits');
+    lines.forEach(function (l, n) { var p = h('p', l[0], l[1]); p.style.animationDelay = (n * 0.7) + 's'; box.appendChild(p); });
+    var end = h('p', 'big', 'Hai vinto il festival!'); end.style.animationDelay = (lines.length * 0.7) + 's'; box.appendChild(end);
+    panel([box, btn('Gioca ancora', 'Scegli di nuovo il tuo ruolo.', showStart, 'go')]);
+    updateUI(); $('ecard').hidden = true;
+  }
+
   function endRun(win) {
-    busy = true; $('ecard').hidden = true; if (win && E) E.ko = true;
+    clearTimeout(idleT); busy = true; $('ecard').hidden = true; if (win && E) E.ko = true;
     if (!win) { shout('Hasta la vista, studente! Ah ah ah!', 8000); laugh(); }
     log(win ? 'Il Prof. Malato è a terra. Il film esce senza tagli!' : 'Il set è sciolto. Ma ogni regista riprova.');
     sfx(win ? 520 : 150, win ? 1040 : 60, 0.6, win ? 'triangle' : 'sawtooth', 0.07);
@@ -580,6 +704,17 @@ p.t { margin: 0; color: var(--muted); }
       ctx.fillStyle = '#111'; circ(-8, -5, 1.8); ctx.fill(); circ(8, -5, 1.8); ctx.fill();
       ctx.fillStyle = '#e8402a'; ctx.beginPath(); for (var sj = 0; sj < 10; sj++) { var an2 = -1.5708 + sj * 0.6283, r3 = sj % 2 ? 2.8 : 6.5; ctx.lineTo(Math.cos(an2) * r3, 11 + Math.sin(an2) * r3); } ctx.closePath(); ctx.fill();
       ctx.fillStyle = '#e8402a'; ctx.fillRect(-17, 15, 34, 3);
+    } else if (k === 6) {
+      ctx.fillStyle = '#f2c94c'; ctx.beginPath(); ctx.moveTo(-17, -6); ctx.quadraticCurveTo(-24, 26, -12, 36); ctx.lineTo(12, 36); ctx.quadraticCurveTo(24, 26, 17, -6); ctx.quadraticCurveTo(0, -30, -17, -6); ctx.closePath(); ctx.fill(); ctx.stroke();
+      oval(14, 19, '#f8dccf');
+      ctx.fillStyle = '#f2c94c'; ctx.beginPath(); ctx.ellipse(0, -13, 15, 8, 0, Math.PI, 6.2832); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(-14, -12); ctx.quadraticCurveTo(-4, -8, 0, -15); ctx.quadraticCurveTo(5, -8, 14, -12); ctx.quadraticCurveTo(0, -19, -14, -12); ctx.fill();
+      ctx.fillStyle = '#ffd24a'; ctx.beginPath(); ctx.moveTo(-10, -17); ctx.lineTo(-10, -26); ctx.lineTo(-5, -21); ctx.lineTo(0, -29); ctx.lineTo(5, -21); ctx.lineTo(10, -26); ctx.lineTo(10, -17); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#ff4f9a'; circ(0, -21, 2.2); ctx.fill();
+      ctx.strokeStyle = '#1a1a1a'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(-6, -1, 3.4, 3.6, 5.8); ctx.stroke(); ctx.beginPath(); ctx.arc(6, -1, 3.4, 3.6, 5.8); ctx.stroke();
+      ctx.lineWidth = 1; [[-10, -3, -12, -6], [-9, -1, -12, -2], [10, -3, 12, -6], [9, -1, 12, -2]].forEach(function (l) { ctx.beginPath(); ctx.moveTo(l[0], l[1]); ctx.lineTo(l[2], l[3]); ctx.stroke(); });
+      ctx.fillStyle = 'rgba(255,100,140,.55)'; circ(-10, 6, 3.4); ctx.fill(); circ(10, 6, 3.4); ctx.fill();
+      ctx.fillStyle = '#d0213f'; ctx.beginPath(); ctx.moveTo(-5, 10); ctx.quadraticCurveTo(0, 18, 5, 10); ctx.quadraticCurveTo(0, 12, -5, 10); ctx.fill();
     }
     ctx.restore();
   }
@@ -625,7 +760,7 @@ p.t { margin: 0; color: var(--muted); }
       ctx.fillStyle = '#fff'; circ(-5, -2, 6); ctx.fill(); circ(7, -2, 6); ctx.fill(); ctx.fillStyle = '#111'; circ(-4, -1, 2.6); ctx.fill(); circ(8, -1, 2.6); ctx.fill();
     } else if (a === 'devil') {
       var tw = Math.sin(T * 4) * 5, dev = !E.mask;
-      if (E.mask === 4 && !E.ko) ctx.rotate(Math.sin(T * 2.2) * 0.07);
+      if ((E.mask === 4 || E.mask === 6) && !E.ko) ctx.rotate(Math.sin(T * 2.2) * 0.07);
       if (dev) {
       ctx.strokeStyle = '#c0201a'; ctx.lineWidth = 5; ctx.lineCap = 'round';
       ctx.beginPath(); ctx.moveTo(18, -34); ctx.bezierCurveTo(54, -30, 56, -66, 36, -80 + tw); ctx.stroke();
@@ -644,6 +779,13 @@ p.t { margin: 0; color: var(--muted); }
       ctx.strokeStyle = 'rgba(255,255,255,.14)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(0, -42, 19, 0.35, Math.PI - 0.35); ctx.stroke();
       ctx.fillStyle = '#7a1424'; ctx.fillRect(-27, -70, 10, 11); ctx.fillRect(17, -70, 10, 11);
       ctx.fillStyle = '#e8d8b4'; ctx.font = 'bold 9px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('CIAK', 0, -58);
+      if (E.mask === 6) {
+        var gg = ctx.createLinearGradient(0, -72, 0, 0); gg.addColorStop(0, '#ff9ccb'); gg.addColorStop(1, '#ff6fb0');
+        ctx.fillStyle = gg; ctx.strokeStyle = '#c2467f'; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.moveTo(-16, -70); ctx.lineTo(16, -70); ctx.quadraticCurveTo(22, -40, 40, 0); ctx.lineTo(-40, 0); ctx.quadraticCurveTo(-22, -40, -16, -70); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#ffd24a'; ctx.fillRect(-16, -50, 32, 4);
+        ctx.fillStyle = '#fff'; [[-22, -14], [0, -24], [24, -10], [-8, -6], [12, -30]].forEach(function (d) { circ(d[0], d[1], 1.6); ctx.fill(); });
+      }
       if (dev) {
       ctx.strokeStyle = '#5a4630'; ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(-31, -22); ctx.lineTo(-36, -100); ctx.stroke();
       ctx.strokeStyle = '#d3d8e0'; ctx.lineWidth = 2.6; ctx.beginPath(); ctx.moveTo(-45, -116); ctx.quadraticCurveTo(-45, -101, -36, -101); ctx.quadraticCurveTo(-27, -101, -27, -116); ctx.moveTo(-36, -101); ctx.lineTo(-36, -121); ctx.stroke();
@@ -740,6 +882,13 @@ p.t { margin: 0; color: var(--muted); }
         ctx.beginPath();
         for (var pi = 0; pi < 10; pi++) { var pa = -1.5708 + pi * 0.6283, pr = pi % 2 ? 2.6 : 6; ctx.lineTo(sx0 + Math.cos(pa) * pr, sy0 + Math.sin(pa) * pr); }
         ctx.closePath(); ctx.fill();
+      }
+    }
+    if (fin) {
+      var cols = ['#e3a82b', '#d6453d', '#5aa9e6', '#4fb477', '#f1e4c8'];
+      for (var k = 0; k < 44; k++) {
+        var cx = (k * 53) % 340 + 10 + Math.sin(T * 2 + k) * 8, cy = ((RM ? 0 : T * 55) + k * 37) % 210 - 10;
+        ctx.save(); ctx.translate(cx, cy); ctx.rotate(T * 2 + k); ctx.fillStyle = cols[k % 5]; ctx.fillRect(-3, -2, 6, 4); ctx.restore();
       }
     }
     ctx.textAlign = 'center';
