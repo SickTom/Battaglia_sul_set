@@ -213,7 +213,7 @@ button.go small { color: #3d2c0a; }
     ['In quale unità si misura la temperatura colore della luce?', ['Kelvin', 'Decibel', 'Hertz'], 'Le luci basse in Kelvin sono più calde (arancio), quelle alte più fredde (azzurre).'],
     ['Quale film di Spielberg del 1993 è quasi tutto in bianco e nero, con un cappotto rosso come unico colore?', ['Schindler’s List', 'Salvate il soldato Ryan', 'Lo squalo'], 'Il rosso del cappotto della bambina diventa un simbolo.'],
     ['Quale colore è il complementare del rosso?', ['Verde', 'Giallo', 'Blu'], 'I colori complementari sono opposti sul cerchio cromatico e creano il massimo contrasto.'],
-    ['Quale film di Griffith del 1916 intreccia quattro storie di epoche diverse?', ['Intolerance', 'La nascita di una nazione', 'Giglio infranto'], 'Intolerance è un’opera monumentale del muto, con scenografie colossali.'],
+    ['Quale film di Griffith del 1916 intreccia quattro storie di epoche diverse?', ['Intolerance', 'La nascita di una nazione', 'Giglio infranto'], 'Intolerance è un’opera monumentale del cinema muto, con scenografie colossali.'],
     ['Quale metodo di recitazione, ispirato a Stanislavskij, si diffuse a Hollywood con l’Actors Studio?', ['Il Metodo', 'Il Dogma 95', 'La commedia dell’arte'], 'Attori come Marlon Brando e James Dean furono associati al Metodo.'],
     ['Quale film di Hitchcock è famoso per la scena della doccia, montata in oltre cinquanta tagli in pochi secondi?', ['Psycho', 'La finestra sul cortile', 'Vertigo'], 'Il montaggio frenetico e la musica di Herrmann ne fanno una scena memorabile.'],
     ['Chi diresse Blow-Up (1966)?', ['Michelangelo Antonioni', 'Federico Fellini', 'Pier Paolo Pasolini'], 'Blow-Up è un film sull’ambiguità dell’immagine fotografica.'],
@@ -563,7 +563,7 @@ button.go small { color: #3d2c0a; }
       '(È sempre il Prof. Malato: niente soldi per gli attori, e il muto costa meno.)',
       '(È sempre lui: gli effetti speciali veri costavano troppo.)',
       '(È sempre lui: con poco budget, il Prof. Malato dà sfogo ai suoi desideri più reconditi.)',
-      '(Non ti fare strane idee: è un gattino pestifero!)'];
+      '(Non ti fare strane idee: è un gattino letale!)'];
     q += ' ' + WHY[maskFor(enc + 1)];
     log(q); shout(q, 9000);
     panel([btn('Avanti', '', showReward, 'go')]);
@@ -593,7 +593,7 @@ button.go small { color: #3d2c0a; }
     var steps = [
       { say: 'Nooo! Non può finire così…', log: 'Il Prof. Malato barcolla e si tiene la testa. Poi, in una nuvola di brillantini…' },
       { say: 'Che bello, hai vinto! Congratulazioni!', log: 'Il Prof. Malato si trasforma in una principessa e applaude felice.', morph: true },
-      { say: 'Sei riuscito a vincere contro tutte le mie maschere!', log: 'Drago, attore del muto, alieno, ballerina, gattino: erano tutti lui, per mettere alla prova quello che hai imparato.' },
+      { say: 'Sei riuscito a vincere contro tutte le mie maschere!', log: 'Drago, attore del cinema muto, alieno, ballerina, gattino: erano tutti lui, per mettere alla prova quello che hai imparato.' },
       { say: 'Piani, montaggio, regola dei 180°: esame superato!', log: 'La verifica finale è andata benissimo. Voto: 10 e lode.' },
       { say: 'Tutti in sala: stasera c’è la prima!', log: 'Il film esce senza tagli e il pubblico applaude in piedi.', party: true }
     ];
@@ -673,16 +673,15 @@ button.go small { color: #3d2c0a; }
       ctx.fillStyle = '#fff'; [-7, 7].forEach(function (fx2) { ctx.beginPath(); ctx.moveTo(fx2 - 2.5, 14); ctx.lineTo(fx2, 20); ctx.lineTo(fx2 + 2.5, 14); ctx.closePath(); ctx.fill(); ctx.stroke(); });
     } else if (k === 2) {
       ctx.fillStyle = '#111'; circ(-19, -7, 5); ctx.fill(); circ(19, -7, 5); ctx.fill();
-      oval(17, 20, '#f4efe4');
+      oval(17, 20, '#fbf8f0');
       ctx.fillStyle = '#111'; ctx.beginPath(); ctx.moveTo(-14, -9); ctx.quadraticCurveTo(-8, -18, -2, -9); ctx.lineTo(-3, -7); ctx.quadraticCurveTo(-8, -13, -13, -6); ctx.fill();
       ctx.beginPath(); ctx.moveTo(14, -9); ctx.quadraticCurveTo(8, -18, 2, -9); ctx.lineTo(3, -7); ctx.quadraticCurveTo(8, -13, 13, -6); ctx.fill();
       ctx.fillStyle = '#111'; circ(-6, -3, 2.2); ctx.fill(); circ(6, -3, 2.2); ctx.fill();
-      ctx.fillRect(-5.5, 6, 11, 3.2);
+      ctx.fillStyle = '#0b0b0b'; ctx.beginPath(); ctx.moveTo(-6, 9); ctx.quadraticCurveTo(-3, 5, 0, 7); ctx.quadraticCurveTo(3, 5, 6, 9); ctx.quadraticCurveTo(0, 16, -6, 9); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = 'rgba(160,160,160,.35)'; circ(-11, 5, 3); ctx.fill(); circ(11, 5, 3); ctx.fill();
       ctx.fillStyle = '#111'; ctx.beginPath(); ctx.ellipse(0, -17, 21, 4, 0, 0, 6.2832); ctx.fill();
       ctx.beginPath(); ctx.moveTo(-12, -17); ctx.quadraticCurveTo(-13, -34, 0, -34); ctx.quadraticCurveTo(13, -34, 12, -17); ctx.closePath(); ctx.fill();
       ctx.fillStyle = '#444'; ctx.fillRect(-12, -22, 24, 2.5);
-      ctx.strokeStyle = '#b5382a'; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.moveTo(-5, 13); ctx.quadraticCurveTo(0, 17, 5, 13); ctx.stroke();
-      ctx.fillStyle = 'rgba(224,90,90,.55)'; circ(-11, 5, 3.2); ctx.fill(); circ(11, 5, 3.2); ctx.fill();
     } else if (k === 3) {
       oval(15, 21, '#9ad17a');
       ctx.fillStyle = '#0b0b10'; [-1, 1].forEach(function (d) { ctx.beginPath(); ctx.moveTo(d * 3, -9); ctx.quadraticCurveTo(d * 17, -10, d * 13, 3); ctx.quadraticCurveTo(d * 4, 0, d * 3, -9); ctx.fill(); });
