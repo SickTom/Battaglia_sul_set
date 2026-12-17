@@ -153,6 +153,11 @@ button.go small { color: #3d2c0a; }
     { n: 'Il Prof. Malato', art: 'devil', boss: true, hp: 185, f: 'È il boss di tutte le scene e questa è la sfida finale: per batterlo bisogna aver studiato.',
       moves: [{ k: 'atk', v: 12, t: 'Interrogazione a sorpresa' }, { k: 'drain', v: 2, t: 'Ti toglie la ricreazione' }, { k: 'heavy', v: 24, t: 'Verifica il lunedì dopo la gita' }, { k: 'heal', v: 15, t: 'Ride malvagiamente' }, { k: 'atk', v: 12, t: 'Ti dice: «Ho sbagliato a correggere, ti abbasso il voto»' }] }
   ];
+  /* mosse in più del Prof. Malato: il disegno strappato e le mappe concettuali rifiutate */
+  ENEMIES.forEach(function (e, i) {
+    if (i % 2 === 1) e.moves.splice(1, 0, { k: 'atk', v: e.moves[0].v + 2, t: 'Ti strappa il disegno', say: 'Ah, ah, ah, come mi diverto a distruggerti!' });
+    if (i >= 2 && (i % 2 === 0 || i === ENEMIES.length - 1)) e.moves.splice(2, 0, { k: 'drain', v: 2, t: 'Ti rifiuta le mappe concettuali', say: 'Mappe? Ah, ah, ah! Come mi diverto a distruggerti!' });
+  });
   var QS_EASY = [
     // --- Microfoni ---
     ['Che cosa fa un microfono?', ['Trasforma le onde sonore in segnale elettrico', 'Trasforma la luce in segnale video', 'Amplifica la musica degli altoparlanti'], 'Per questo si chiama trasduttore: converte l’energia sonora in energia elettrica.'],
@@ -305,7 +310,7 @@ button.go small { color: #3d2c0a; }
     return m.t + ': ' + d;
   }
   function updateUI() {
-    $('scene').textContent = 'Scena ' + (enc + 1) + ' di ' + ENEMIES.length + (enc > 0 && P ? ' · ' + RANKS[enc - 1] : '');
+    $('scene').textContent = 'Quadro ' + (enc + 1) + ' di ' + ENEMIES.length + (P ? ' · ' + LADDER[enc] : '');
     if (E) {
       $('ecard').hidden = false; $('ename').textContent = E.n; $('etxt').textContent = E.hp + ' / ' + E.maxHp;
       $('ebar').firstChild.style.width = (100 * E.hp / E.maxHp) + '%';
@@ -372,16 +377,18 @@ button.go small { color: #3d2c0a; }
     enc = 0; decks = [[], [], []]; REP = newRep(); startFight();
   }
 
+  var HP_MUL = [1.6, 1.25, 1.1], DMG_MUL = [0.7, 0.8, 0.8]; /* partita di 10-15 minuti: scontri più lunghi ma meno dolorosi */ /* scontri più lunghi: servono più domande */
   function startFight() {
+    if (P) P.basicUsed = false;
     var s = ENEMIES[enc];
-    E = { mask: maskFor(enc), n: s.n, art: s.art, cos: s.cos, boss: !!s.boss, regen: s.regen || 0, hp: Math.round(s.hp * LV.hp), maxHp: Math.round(s.hp * LV.hp), moves: s.moves.map(function (m) { return { k: m.k, t: m.t, v: m.k === 'drain' ? m.v : Math.max(1, Math.round(m.v * (m.k === 'heal' ? LV.hp : LV.dmg))) }; }), i: 0, f: s.f };
+    E = { mask: maskFor(enc), n: s.n, art: s.art, cos: s.cos, boss: !!s.boss, regen: s.regen || 0, hp: Math.round(s.hp * LV.hp * HP_MUL[lvIdx()]), maxHp: Math.round(s.hp * LV.hp * HP_MUL[lvIdx()]), moves: s.moves.map(function (m) { return { k: m.k, t: m.t, say: m.say, v: m.k === 'drain' ? m.v : Math.max(1, Math.round(m.v * (m.k === 'heal' ? LV.hp : LV.dmg * DMG_MUL[lvIdx()]))) }; }), i: 0, f: s.f };
     P.streak = 0; P.guard = !!P.free; P.free = false; if (P.bath) { E.hp = Math.round(E.maxHp * 0.7); P.bath = false; } busy = false; updateUI();
-    log(E.n + ' compare! ' + E.f);
+    log('Quadro ' + (enc + 1) + ' di ' + ENEMIES.length + ' · ' + LADDER[enc] + '. ' + E.n + ' compare! ' + E.f);
     showActions();
   }
 
   var idleT = null, WAIT_ACTION = [30000, 20000, 16000], WAIT_Q = [20000, 15000, 15000];
-  function dm(n) { return Math.max(1, Math.round(n * LV.dmg)); }
+  function dm(n) { return Math.max(1, Math.round(n * LV.dmg * DMG_MUL[lvIdx()])); }
   var EVENTS = [
     { say: 'Vai dal preside! Subito!', log: 'Il Prof. Malato ti manda dal preside: perdi 1 energia e prendi una nota.', f: function () { P.en = Math.max(0, P.en - 1); hurtHero(dm(6)); } },
     { say: 'Niente ricreazione per te!', log: 'Il Prof. Malato ti toglie la ricreazione: perdi 2 energia.', f: function () { P.en = Math.max(0, P.en - 2); } },
@@ -402,7 +409,7 @@ button.go small { color: #3d2c0a; }
   function showActions() {
     var heal = Math.round((20 + P.healBonus) * P.heal);
     var g = h('div', 'grid');
-    var a = btn('Attacco', 'Colpisci il Prof. Malato. Fa pochi danni, ma ricarichi 1 energia.', function () { act('basic'); });
+    var a = btn('Attacco', P.basicUsed ? 'Già usato in questa scena.' : 'Una sola volta per scena. Fa pochi danni, ma ricarichi 1 energia.', function () { act('basic'); }); a.disabled = !!P.basicUsed;
     var t = btn('Tecnica', 'Costa 2. Domanda di cinema: se rispondi giusto colpisci forte.', function () { act('tech'); }); t.disabled = P.en < 2;
     var c = btn('Difesa', 'Ti ripari: in questo turno subisci metà dei danni. Ricarichi 1 energia.', function () { act('guard'); });
     var d = btn('Cura', 'Recuperi ' + heal + ' punti vita. Costa 3 energia.', function () { act('heal'); }); d.disabled = P.en < 3 || P.hp >= P.maxHp;
@@ -491,6 +498,7 @@ button.go small { color: #3d2c0a; }
     if (busy) return; busy = true; var d; clearTimeout(idleT);
     fx.hAtk = 0.3;
     if (kind === 'basic') {
+      P.basicUsed = true;
       d = P.atk + rnd(0, 3);
       if (P.crit && Math.random() < P.crit) { d *= 2; log('Luce perfetta! Colpo critico.'); } else log('Sferri un attacco.');
       P.en = Math.min(P.maxEn, P.en + 1); await wait(350); hurtEnemy(d);
@@ -526,14 +534,15 @@ button.go small { color: #3d2c0a; }
     if (m.k === 'atk' || m.k === 'heavy') hurtHero(m.v);
     else if (m.k === 'drain') { P.en = Math.max(0, P.en - m.v); hurtHero(4); }
     else if (m.k === 'heal') { P.streak = 0; E.hp = Math.min(E.maxHp, E.hp + m.v); num('+' + m.v, 'e', '#8ee6a6'); sfx(500, 800, 0.25, 'triangle', 0.05); }
-    E.i++; P.guard = false; updateUI(); await wait(550);
+    if (m.say) { shout(m.say, 3800); laugh(); }
+    E.i++; P.guard = false; P.en = Math.min(P.maxEn, P.en + 1); updateUI(); await wait(550);
   }
 
   async function winFight() {
     log('Hai sconfitto ' + E.n + '!'); sfx(520, 1040, 0.5, 'triangle', 0.07); updateUI();
     await wait(1000);
     if (enc === ENEMIES.length - 1) return finale();
-    P.hp = Math.min(P.maxHp, P.hp + 10); P.en = P.maxEn; showTaunt();
+    P.hp = Math.min(P.maxHp, P.hp + 15); P.en = P.maxEn; showTaunt();
   }
 
   async function showTaunt() {
@@ -552,6 +561,7 @@ button.go small { color: #3d2c0a; }
     panel([btn('Avanti', '', showReward, 'go')]);
   }
 
+  var LADDER = ['Comparsa', 'Stagista del set', 'Segretario di edizione', 'Aiuto regista', 'Operatore di macchina', 'Direttore della fotografia', 'Regista emergente', 'Regista da festival', 'Candidato all’Oscar', 'Leggenda del cinema'];
   var RANKS = ['Comparsa', 'Stagista del set', 'Segretario di edizione', 'Aiuto regista', 'Operatore di macchina', 'Direttore della fotografia', 'Regista emergente', 'Regista da festival', 'Candidato all’Oscar'];
   var MSGS = ['Bravissimo, hai superato il livello 1!', 'Ottimo lavoro, livello 2 superato!', 'Grande! Livello 3 superato!', 'Bene così: livello 4 superato!',
     'Sei a metà strada: livello 5 superato!', 'Fortissimo! Livello 6 superato: il Prof. Malato inizia a sudare.', 'Incredibile! Livello 7 superato!',
@@ -559,13 +569,13 @@ button.go small { color: #3d2c0a; }
   function stars(n) { var t = ''; for (var i = 0; i < ENEMIES.length; i++) t += i < n ? '★' : '☆'; return t; }
   function showReward() {
     log(''); sfx(380 + enc * 45, 760 + enc * 60, 0.35, 'triangle', 0.06);
-    var badge = h('div', 'card credits'); badge.appendChild(h('p', 'k', 'Nuovo riconoscimento')); badge.appendChild(h('p', 'big', stars(enc + 1))); badge.appendChild(h('p', '', RANKS[enc]));
+    var badge = h('div', 'card credits'); badge.appendChild(h('p', 'k', 'Promosso a')); badge.appendChild(h('p', 'big', stars(enc + 1))); badge.appendChild(h('p', '', LADDER[enc + 1]));
     var picks = shuffle(POOL).slice(0, 3), nodes = [h('p', 'big', MSGS[enc]), badge,
       h('p', 't', 'Quadro ' + (enc + 1) + ' di ' + ENEMIES.length + ' superato. Scegli un premio per il prossimo quadro:')];
     picks.forEach(function (p) {
       nodes.push(btn(p.n, p.d, function () { p.f(); enc++; startFight(); }));
     });
-    nodes.push(h('p', 't', 'Prima di ripartire recuperi anche 10 punti vita e tutta l’energia.'));
+    nodes.push(h('p', 't', 'Prima di ripartire recuperi anche 15 punti vita e tutta l’energia.'));
     panel(nodes);
   }
 
@@ -619,7 +629,7 @@ button.go small { color: #3d2c0a; }
     try { nm.value = localStorage.getItem('bss_nome_giocatore') || ''; } catch (e) {}
     nm.addEventListener('input', function () { try { localStorage.setItem('bss_nome_giocatore', nm.value); } catch (e) {} });
     box.appendChild(nm);
-    var rows = [['Gioco', document.querySelector('h1').textContent], ['Data e ora', new Date().toLocaleString('it-IT')], ['Ruolo', P.cls.n], ['Livello', LV.n],
+    var rows = [['Gioco', document.querySelector('h1').textContent], ['Data e ora', new Date().toLocaleString('it-IT')], ['Ruolo', P.cls.n], ['Livello', LV.n], ['Grado raggiunto', LADDER[Math.min(done, ENEMIES.length - 1)]],
       ['Scene superate', done + ' su ' + ENEMIES.length], ['Domande', ans.length], ['Risposte esatte', good.length + ' (' + pct + '%)'], ['Risposte sbagliate', bad.length - timeouts],
       ['Tempo scaduto', timeouts], ['Aiuti del pubblico usati', REP.aids], ['PUNTEGGIO', score]];
     var dl = document.createElement('dl');
@@ -646,6 +656,7 @@ button.go small { color: #3d2c0a; }
 
   function endRun(win) {
     clearTimeout(idleT); busy = true; $('ecard').hidden = true; if (win && E) E.ko = true;
+    if (!win && P) P.ko = true;
     if (!win) { shout('Hasta la vista, studente! Ah ah ah!', 8000); laugh(); }
     log(win ? 'Il Prof. Malato è a terra. Il film esce senza tagli!' : 'Il set è sciolto. Ma ogni regista riprova.');
     sfx(win ? 520 : 150, win ? 1040 : 60, 0.6, win ? 'triangle' : 'sawtooth', 0.07);
@@ -662,13 +673,15 @@ button.go small { color: #3d2c0a; }
   var T = 0;
 
   function drawHero(x, y) {
-    var c = P ? P.cls : (preview || CLASSES[0]), bob = Math.sin(T * 3) * 2, sx = fx.hHit > 0 && !RM ? (Math.random() - 0.5) * 8 : 0;
+    var c = P ? P.cls : (preview || CLASSES[0]), bob = (P && P.ko) ? 0 : Math.sin(T * 3) * 2, sx = fx.hHit > 0 && !RM ? (Math.random() - 0.5) * 8 : 0;
     ctx.save(); ctx.translate(x + sx + fx.hAtk * 70, y + bob);
+    if (P && P.ko) { ctx.translate(-30, -20); ctx.rotate(1.45); }
     ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.ellipse(0, 2 - bob, 22, 5, 0, 0, 6.2832); ctx.fill();
     ctx.fillStyle = '#1a1a24'; ctx.fillRect(-10, -22, 7, 22); ctx.fillRect(3, -22, 7, 22);
     ctx.fillStyle = c.col; rr(-14, -62, 28, 42, 6); ctx.fill();
     ctx.fillStyle = '#e8c9a0'; circ(0, -74, 12); ctx.fill();
     ctx.fillStyle = '#111'; circ(4, -76, 1.8); ctx.fill();
+    if (P && P.ko) { ctx.strokeStyle = '#111'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(1, -79); ctx.lineTo(7, -73); ctx.moveTo(7, -79); ctx.lineTo(1, -73); ctx.stroke(); }
     if (c.id === 'reg') {
       ctx.fillStyle = '#15151c'; ctx.beginPath(); ctx.ellipse(-1, -85, 15, 5, 0, 0, 6.2832); ctx.fill(); circ(-1, -88, 8); ctx.fill();
       ctx.fillStyle = '#e3a82b'; ctx.beginPath(); ctx.moveTo(14, -48); ctx.lineTo(36, -60); ctx.lineTo(36, -36); ctx.closePath(); ctx.fill();
@@ -911,6 +924,15 @@ button.go small { color: #3d2c0a; }
         var sa = T * 3 + si * 2.1, sx0 = 203 + Math.cos(sa) * 22, sy0 = 104 + Math.sin(sa) * 7;
         ctx.beginPath();
         for (var pi = 0; pi < 10; pi++) { var pa = -1.5708 + pi * 0.6283, pr = pi % 2 ? 2.6 : 6; ctx.lineTo(sx0 + Math.cos(pa) * pr, sy0 + Math.sin(pa) * pr); }
+        ctx.closePath(); ctx.fill();
+      }
+    }
+    if (P && P.ko) {
+      ctx.fillStyle = '#ffd97a';
+      for (var hi = 0; hi < 3; hi++) {
+        var ha = T * 3 + hi * 2.1, hx0 = 157 + Math.cos(ha) * 22, hy0 = 104 + Math.sin(ha) * 7;
+        ctx.beginPath();
+        for (var hp = 0; hp < 10; hp++) { var hpa = -1.5708 + hp * 0.6283, hpr = hp % 2 ? 2.6 : 6; ctx.lineTo(hx0 + Math.cos(hpa) * hpr, hy0 + Math.sin(hpa) * hpr); }
         ctx.closePath(); ctx.fill();
       }
     }
