@@ -398,7 +398,7 @@ button.go small { color: #3d2c0a; }
     showActions();
   }
 
-  var idleT = null, WAIT_ACTION = [15000, 10000, 8000], WAIT_Q = [20000, 15000, 15000];
+  var idleT = null, WAIT_ACTION = [30000, 20000, 16000], WAIT_Q = [20000, 15000, 15000];
   function dm(n) { return Math.max(1, Math.round(n * LV.dmg)); }
   var EVENTS = [
     { say: 'Vai dal preside! Subito!', log: 'Il Prof. Malato ti manda dal preside: perdi 1 energia e prendi una nota.', f: function () { P.en = Math.max(0, P.en - 1); hurtHero(dm(6)); } },
