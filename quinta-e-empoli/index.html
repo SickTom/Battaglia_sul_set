@@ -1,0 +1,886 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Battaglia sul set - quinta E di Empoli</title>
+<meta name="claude:search" content="Gioco di ruolo a turni da telefono a tema cinema. Si sceglie un ruolo (regista, direttore della fotografia, montatore), si affronta in dieci quadri il Prof. Malato, docente diavolo con corna, occhiali, capelli corti, coda, barba grigia, e si usano attacchi, difesa e cure. Le tecniche speciali funzionano rispondendo a domande su inquadrature, storia e mestieri del cinema. Dopo ogni scena si sceglie un potenziamento. RPG didattico.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;700&family=Cinzel+Decorative:wght@700;900&display=swap">
+<style>
+/* Layout: colonna unica da telefono (nemico, scena, eroe, pannello azioni). Tema teatro di notte con oro e blu. */
+:root {
+  --bg: #0d1220;
+  --panel: #172038;
+  --line: #2c3a63;
+  --cream: #f1e4c8;
+  --muted: #a9b3cf;
+  --gold: #e3a82b;
+  --hp: #4fb477;
+  --foe: #d6453d;
+  --en: #5aa9e6;
+  --display: "Cinzel Decorative", "Palatino Linotype", Georgia, serif;
+  --body: "Alegreya Sans", "Trebuchet MS", system-ui, sans-serif;
+  color-scheme: dark;
+}
+[hidden] { display: none !important; }
+html { box-sizing: border-box; min-height: 100%; background: var(--bg); }
+*, *::before, *::after { box-sizing: inherit; }
+body {
+  margin: 0; min-height: 100%; background: var(--bg); color: var(--cream); font-family: var(--body); font-size: 17px; line-height: 1.35;
+  padding-block: 12px 24px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+#app { max-width: 480px; margin: 0 auto; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+header { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+header h1 { font-family: var(--display); font-weight: 900; font-size: 20px; margin: 0; color: var(--gold); }
+#scene { color: var(--muted); font-size: 15px; white-space: nowrap; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; min-width: 0; }
+.name { display: flex; justify-content: space-between; gap: 10px; font-weight: 700; }
+.name span:last-child { font-weight: 400; color: var(--muted); font-variant-numeric: tabular-nums; }
+.bar { height: 10px; background: #0a0f1c; border-radius: 6px; overflow: hidden; margin: 6px 0; }
+.bar i { display: block; height: 100%; width: 100%; transition: width .35s ease; }
+#ebar i { background: var(--foe); } #hbar i { background: var(--hp); }
+#intent { font-size: 15.5px; color: var(--cream); }
+#intent b { color: var(--gold); }
+#pips { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; font-size: 15px; color: var(--muted); }
+#pips i { width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--en); display: inline-block; }
+#pips i.on { background: var(--en); }
+canvas { display: block; width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--line); background: #000; }
+#log { margin: 0; min-height: 2.7em; color: var(--cream); font-size: 17px; }
+#panel { display: grid; gap: 8px; }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+button {
+  font-family: var(--body); font-size: 17px; color: var(--cream); background: var(--panel); border: 2px solid var(--line);
+  border-radius: 10px; padding: 10px 12px; text-align: left; cursor: pointer; min-height: 56px; min-width: 0;
+}
+button b { display: block; font-size: 18px; color: var(--gold); }
+button small { display: block; font-size: 14px; color: var(--muted); line-height: 1.25; margin-top: 2px; }
+button:hover:not(:disabled) { border-color: var(--gold); }
+button:focus-visible { outline: 3px solid var(--cream); outline-offset: 2px; }
+button:disabled { opacity: .4; cursor: not-allowed; }
+button.go { scroll-margin-bottom: 24px; background: var(--gold); color: #1b1305; border-color: var(--gold); text-align: center; font-weight: 700; }
+button.ok { border-color: var(--hp); background: #17382a; }
+button.bad { border-color: var(--foe); background: #3a1b1d; }
+.q { font-size: 19px; font-weight: 700; margin: 0; }
+.ex { margin: 0; padding: 8px 10px; border-left: 4px solid var(--gold); background: #101830; font-size: 16px; }
+.big { font-family: var(--display); font-weight: 900; font-size: 24px; color: var(--gold); margin: 0; text-wrap: balance; }
+p.t { margin: 0; color: var(--muted); }
+button.go b { color: #1b1305; }
+button.go small { color: #3d2c0a; }
+.credits { text-align: center; display: grid; gap: 6px; }
+.credits p { margin: 0; opacity: 0; animation: cr .6s ease forwards; }
+.credits .k { color: var(--gold); font-family: var(--display); font-weight: 700; font-size: 15px; }
+@keyframes cr { to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .credits p { opacity: 1; animation: none; } }
+@media (max-width: 380px) { .grid { grid-template-columns: 1fr; } }
+</style>
+
+<main id="app">
+  <header><h1>Battaglia sul set · 5ª E</h1><span id="scene"></span></header>
+  <section class="card" id="ecard" hidden>
+    <div class="name"><span id="ename"></span><span id="etxt"></span></div>
+    <div class="bar" id="ebar"><i></i></div>
+    <div id="intent"></div>
+  </section>
+  <canvas id="cv" width="360" height="200" aria-label="Scena del combattimento"></canvas>
+  <section class="card" id="hcard" hidden>
+    <div class="name"><span id="hname"></span><span id="htxt"></span></div>
+    <div class="bar" id="hbar"><i></i></div>
+    <div id="pips"></div>
+  </section>
+  <p id="log" aria-live="polite"></p>
+  <section id="panel"></section>
+</main>
+
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var cv = $('cv'), ctx = cv.getContext('2d');
+  var RM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var ac = null;
+  var rnd = function (a, b) { return a + Math.floor(Math.random() * (b - a + 1)); };
+  var wait = function (ms) { return new Promise(function (r) { setTimeout(r, RM ? Math.min(ms, 150) : ms); }); };
+  function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function h(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
+  function sfx(f1, f2, d, type, v) {
+    if (!ac) return;
+    try {
+      var t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain();
+      o.type = type || 'triangle'; o.frequency.setValueAtTime(f1, t); o.frequency.exponentialRampToValueAtTime(f2, t + d);
+      g.gain.setValueAtTime(v || 0.05, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+      o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + d);
+    } catch (e) {}
+  }
+
+  var CLASSES = [
+    { id: 'reg', n: 'Regista', d: 'Il più forte in attacco. Guida la scena.', hp: 90, en: 5, atk: 11, crit: 0, heal: 1, gf: 0.5, col: '#c0392b' },
+    { id: 'dop', n: 'Direttore della fotografia', d: 'Con la luce giusta i colpi vanno spesso a segno al doppio.', hp: 80, en: 5, atk: 9, crit: 0.3, heal: 1, gf: 0.5, col: '#2c7a7b' },
+    { id: 'mon', n: 'Montatore', d: 'Resiste di più e si cura meglio.', hp: 105, en: 6, atk: 8, crit: 0, heal: 1.5, gf: 0.35, col: '#8e5ac8' }
+  ];
+  var ENEMIES = [
+    { n: 'Il Prof. Malato', art: 'devil', boss: true, hp: 50, f: 'Il docente della materia ti aspetta in cattedra.',
+      moves: [{ k: 'atk', v: 7, t: 'Interrogazione' }, { k: 'atk', v: 7, t: 'Ti mette 2 per antipatia' }, { k: 'heavy', v: 14, t: 'Voto in rosso' }] },
+    { n: 'Il Prof. Malato', art: 'devil', boss: true, hp: 62, f: 'Stavolta ha preparato una verifica a sorpresa.',
+      moves: [{ k: 'atk', v: 8, t: 'Nota sul registro' }, { k: 'drain', v: 2, t: 'Ti toglie la ricreazione' }, { k: 'heavy', v: 15, t: 'Ti fa saltare la ricreazione' }] },
+    { n: 'Il Prof. Malato', art: 'devil', boss: true, hp: 72, f: 'Ti fissa e aspetta che tu risponda.',
+      moves: [{ k: 'atk', v: 8, t: 'Domanda alla lavagna' }, { k: 'heal', v: 11, t: 'Rispiega da capo' }, { k: 'atk', v: 8, t: 'Telefona a tua madre' }, { k: 'heavy', v: 16, t: 'Compito in classe' }] },
+    { n: 'Il Prof. Malato', art: 'devil', boss: true, hp: 85, f: 'Segna tutti gli errori sul registro.',
+      moves: [{ k: 'atk', v: 9, t: 'Rimprovero' }, { k: 'drain', v: 2, t: 'Ti toglie la ricreazione' }, { k: 'atk', v: 9, t: 'Ti fa leggere ad alta voce' }, { k: 'heavy', v: 17, t: 'Debito formativo' }] },
+    { n: 'Il Prof. Malato', art: 'devil', boss: true, hp: 100, f: 'È tornato più severo che mai.',
+      moves: [{ k: 'atk', v: 10, t: 'Interrogazione a sorpresa' }, { k: 'heal', v: 12, t: 'Cancella la lavagna' }, { k: 'heavy', v: 18, t: 'Sospensione' }, { k: 'atk', v: 10, t: 'Ti sposta all’ultimo banco' }] },
+    { n: 'Il Prof. Malato', art: 'devil', boss: true, hp: 112, f: 'Ha letto tutto il libro e ora vuole sentirlo ripetere.',
+      moves: [{ k: 'atk', v: 10, t: 'Interrogazione sul capitolo' }, { k: 'drain', v: 2, t: 'Ti toglie l’intervallo' }, { k: 'heavy', v: 19, t: 'Verifica sul programma intero' }, { k: 'heal', v: 13, t: 'Ride malvagiamente' }] },
+    { n: 'Il Prof. Malato', art: 'devil', boss: true, hp: 125, f: 'Ha portato gli appunti dell’anno scorso.',
+      moves: [{ k: 'atk', v: 11, t: 'Domanda sulle date' }, { k: 'heavy', v: 20, t: 'Orale di recupero a sorpresa' }, { k: 'heal', v: 13, t: 'Rilegge gli appunti' }, { k: 'atk', v: 11, t: 'Ti chiede la differenza tra due registi' }] },
+    { n: 'Il Prof. Malato', art: 'devil', boss: true, hp: 138, f: 'Non si fida delle risposte a memoria: vuole il perché.',
+      moves: [{ k: 'atk', v: 11, t: 'Domanda: perché?' }, { k: 'drain', v: 2, t: 'Ti toglie anche la pausa pranzo' }, { k: 'heavy', v: 21, t: 'Test a crocette senza aiuti' }, { k: 'heal', v: 14, t: 'Cancella la lavagna' }] },
+    { n: 'Il Prof. Malato', art: 'devil', boss: true, hp: 155, f: 'Il consiglio di classe è tutto dalla sua parte.',
+      moves: [{ k: 'atk', v: 12, t: 'Consiglio di classe' }, { k: 'heal', v: 15, t: 'Ride malvagiamente' }, { k: 'heavy', v: 22, t: 'Bocciatura annunciata' }, { k: 'atk', v: 12, t: 'Nota disciplinare' }] },
+    { n: 'Il Prof. Malato', art: 'devil', boss: true, hp: 185, f: 'È il boss di tutte le scene e questa è la sfida finale: per batterlo bisogna aver studiato.',
+      moves: [{ k: 'atk', v: 12, t: 'Interrogazione a sorpresa' }, { k: 'drain', v: 2, t: 'Ti toglie la ricreazione' }, { k: 'heavy', v: 24, t: 'Verifica il lunedì dopo la gita' }, { k: 'heal', v: 15, t: 'Ride malvagiamente' }, { k: 'atk', v: 12, t: 'Ti dice: «Ho sbagliato a correggere, ti abbasso il voto»' }] }
+  ];
+  var QS_EASY = [
+    // --- Microfoni ---
+    ['Che cosa fa un microfono?', ['Trasforma le onde sonore in segnale elettrico', 'Trasforma la luce in segnale video', 'Amplifica la musica degli altoparlanti'], 'Per questo si chiama trasduttore: converte l’energia sonora in energia elettrica.'],
+    ['Come si chiama la parte del microfono che vibra quando arriva il suono?', ['Il diaframma (o membrana)', 'L’obiettivo', 'Il cavo XLR'], 'Il diaframma vibra con le onde sonore, e da questa vibrazione nasce il segnale elettrico.'],
+    ['Quale microfono è molto robusto e adatto ai concerti dal vivo?', ['Il dinamico', 'Il condensatore', 'Il lavalier'], 'I dinamici resistono a urti e a suoni molto forti, come batteria e amplificatori.'],
+    ['Quale tra questi microfoni ha bisogno di alimentazione esterna?', ['Il condensatore', 'Il dinamico', 'L’asta boom'], 'Il condensatore richiede alimentazione esterna (phantom power). L’asta boom non è un microfono.'],
+    ['Dove si mette di solito il microfono lavalier?', ['Sugli abiti dell’attore, vicino alla bocca', 'Su un’asta, lontano dalla scena', 'Dentro la macchina da presa'], 'Il lavalier si aggancia ai vestiti, per stare vicino alla voce.'],
+    ['Che forma ha un microfono shotgun (fucile)?', ['Lunga e sottile', 'Sferica', 'Piatta come una moneta'], 'Il corpo lungo e sottile lo rende molto direzionale: si punta verso chi parla.'],
+    ['Che cos’è l’asta boom?', ['Un’asta lunga che regge il microfono sopra gli attori, fuori dall’inquadratura', 'Un tipo di obiettivo', 'Un cavo che collega la camera al computer'], 'Il boom tiene il microfono vicino agli attori senza farlo comparire nell’immagine.'],
+    ['Quale schema polare capta il suono da tutte le direzioni?', ['Omnidirezionale', 'Cardioide', 'Figura di 8'], 'L’omnidirezionale capta uniformemente a 360°.'],
+    ['A cosa serve un microfono da studio a grande diaframma?', ['A registrare voci per il doppiaggio e rumori in studio', 'A riprendere concerti rock all’aperto', 'A nascondersi sotto i vestiti degli attori'], 'Si usa in studio per doppiaggio, rumori d’ambiente ed effetti foley.'],
+    // --- Telecamere e videocamere ---
+    ['Quale videocamera è pensata per l’amatore di primo livello e lavora soprattutto con gli automatismi?', ['La consumer', 'La prosumer', 'La professionale'], 'Le consumer sono amatoriali di primo livello e lavorano con gli automatismi.'],
+    ['Quale categoria di videocamera ha tutti i comandi manuali e il pieno controllo?', ['La professionale', 'La consumer', 'La prosumer'], 'Le professionali danno all’operatore il pieno controllo, senza automatismi.'],
+    ['Che cosa fa l’obiettivo di una videocamera?', ['Riceve la luce e la concentra sul sensore', 'Registra il suono', 'Regge la camera sulla spalla'], 'L’obiettivo concentra la luce sul sensore.'],
+    ['Che cos’è il sensore (CCD o CMOS)?', ['La parte che trasforma la luce in segnale video', 'La lente che deforma l’immagine', 'Il supporto con le ruote'], 'Il sensore riceve l’immagine e la converte in segnale video.'],
+    ['Come si chiama anche il diaframma?', ['Iride (iris)', 'Mirino', 'Shutter'], 'Il diaframma è formato da lamelle metalliche che aprono e chiudono un foro.'],
+    ['Quante volte gira lo shutter per registrare un secondo, secondo le slide?', ['25 volte (25 fps)', '2 volte', '1000 volte'], 'Un giro dello shutter corrisponde a un fotogramma: 25 giri al secondo, cioè 25 fps.'],
+    ['Che cos’è un treppiede?', ['Un supporto con tre gambe che tiene ferma la camera', 'Una lente speciale', 'Un microfono direzionale'], 'Il treppiede è lo stativo più comune.'],
+    ['Che cosa si vede nel mirino elettronico?', ['L’immagine ripresa e informazioni come batteria e memoria', 'Solo il suono registrato', 'Solo i titoli di coda'], 'Il mirino elettronico è un piccolo schermo LCD con oculare, che mostra anche i dati della ripresa.'],
+    ['Che cos’è la steadycam?', ['Un supporto che l’operatore indossa per riprendere camminando senza scossoni', 'Una gru che porta la camera a 10 metri', 'Un microfono antivento'], 'Con imbracatura, ammortizzatori e contrappesi l’operatore può camminare e correre mantenendo l’immagine stabile.'],
+    // --- Manifesto cinematografico (locandina) ---
+    ['Che cos’è la locandina di un film?', ['Il manifesto del film', 'Il copione del film', 'La lista delle musiche'], 'La locandina è il manifesto che promuove il film.'],
+    ['Quali informazioni compaiono di solito su una locandina?', ['Immagine, titolo, nomi principali e data di uscita', 'Solo il nome del montatore', 'L’elenco di tutti i microfoni usati'], 'Una locandina deve far capire subito che film è, chi c’è e quando esce.'],
+    ['Chi scatta le foto durante le riprese che servono anche per la locandina?', ['Il fotografo di scena', 'Il fonico', 'Lo sceneggiatore'], 'Le foto di scena servono per locandine, giornali, siti e social.'],
+    ['A cosa serve la locandina?', ['A promuovere il film e a far venire voglia di vederlo', 'A girare le scene', 'A registrare il suono'], 'È uno degli strumenti della promozione, insieme a trailer e press kit.'],
+    // --- Storia del cinema delle origini ---
+    ['Chi organizzò la prima proiezione pubblica a pagamento del 28 dicembre 1895 a Parigi?', ['I fratelli Lumière', 'Georges Méliès', 'Thomas Edison'], 'I Lumière presentarono il cinematografo al Grand Café di Parigi.'],
+    ['Quale regista francese del primo cinema è famoso per i trucchi e per Viaggio nella Luna (1902)?', ['Georges Méliès', 'Charlie Chaplin', 'Orson Welles'], 'Méliès inventò molti trucchi, come la sostituzione e la sovrimpressione.'],
+    ['Come venivano spesso accompagnati i film muti nelle sale?', ['Da musica dal vivo, per esempio un pianista', 'Da un film sonoro nella sala accanto', 'Dal rumore del proiettore soltanto'], 'Nel muto la musica veniva eseguita dal vivo in sala.'],
+    ['Quale film del 1927 portò il sonoro al grande pubblico?', ['Il cantante di jazz', 'Tempi moderni', 'Casablanca'], 'Il cantante di jazz usò il sistema Vitaphone.'],
+    ['Come si chiama il personaggio più famoso interpretato da Charlie Chaplin?', ['Charlot', 'Zorro', 'Dracula'], 'Charlot è il vagabondo con bastone e bombetta.'],
+    ['Quale fu il primo lungometraggio d’animazione Disney, del 1937?', ['Biancaneve e i sette nani', 'Il re leone', 'Fantasia'], 'Biancaneve uscì nel 1937 ed ebbe un successo enorme.'],
+    ['Che cos’era lo studio system di Hollywood?', ['Il sistema in cui pochi grandi studi controllavano produzione e distribuzione', 'Un corso di scuola di cinema', 'Un tipo di macchina da presa'], 'Gli studi controllavano attori, registi, produzione e sale.'],
+    ['Quale film del 1945 di Roberto Rossellini racconta Roma durante l’occupazione tedesca?', ['Roma città aperta', 'Ladri di biciclette', 'Il gattopardo'], 'È considerato l’inizio del neorealismo italiano.'],
+  ];
+  var QS_MED = [
+    // --- Microfoni ---
+    ['Perché il microfono è chiamato trasduttore?', ['Perché converte l’energia delle onde sonore in energia elettrica', 'Perché amplifica il segnale con la corrente', 'Perché trasforma la voce in luce'], 'Trasduzione significa trasformare un tipo di energia in un altro.'],
+    ['Che effetto ha la dimensione del diaframma su un microfono?', ['Influisce su sensibilità e gamma dinamica', 'Cambia la lunghezza del cavo', 'Decide se il microfono è wireless'], 'Un diaframma diverso cambia il modo in cui le onde sonore sono interpretate.'],
+    ['Perché i microfoni dinamici si usano per batteria e amplificatori?', ['Perché sono robusti e sopportano pressioni sonore molto alte', 'Perché sono più delicati e dettagliati', 'Perché non hanno diaframma'], 'La robustezza li rende ideali per il live.'],
+    ['Quale microfono è più adatto al doppiaggio in studio, per voci brillanti e morbide?', ['Il condensatore a grande diaframma', 'Il dinamico da palco', 'Il lavalier nascosto'], 'Il condensatore cattura voci dettagliate, ma richiede alimentazione esterna.'],
+    ['Quale problema tipico ha il lavalier?', ['Il rumore di sfregamento contro i vestiti', 'Non può mai essere wireless', 'È troppo direzionale per un attore'], 'Quando l’attore si muove, il tessuto sfrega sul microfono e crea rumore.'],
+    ['Perché lo shotgun si monta sull’asta boom?', ['È direzionale e può stare fuori inquadratura sopra gli attori', 'Perché non funziona se non è sospeso', 'Perché serve solo a registrare l’ambiente a 360°'], 'Lo shotgun ha uno stretto arco di ripresa e può lavorare anche a distanza.'],
+    ['Che cosa significa che un microfono ha schema cardioide?', ['Attenua i suoni che arrivano da dietro (180°)', 'Capta il suono a 360° senza differenze', 'Capta solo i suoni dei lati'], 'Il cardioide isola la sorgente frontale e attenua il retro.'],
+    ['Quale schema polare capta fronte e retro e attenua i lati a 90° e 270°?', ['Bidirezionale (figura di 8)', 'Omnidirezionale', 'Cardioide'], 'Il nome «figura di 8» viene dalla forma del diagramma.'],
+    ['In esterni con vento, quale accessorio si mette sullo shotgun?', ['Un paravento (cuffia antivento)', 'Un filtro ND', 'Un secondo treppiede'], 'Il paravento riduce il rumore del vento sulla capsula.'],
+    // --- Telecamere e videocamere ---
+    ['Qual è la differenza tra consumer e prosumer?', ['La consumer lavora con automatismi, la prosumer anche in manuale', 'La consumer ha pieno controllo manuale, la prosumer solo automatico', 'Si distinguono solo per il colore'], 'La prosumer è per l’amatore più evoluto: manuale e automatico.'],
+    ['Che cosa fa una telecamera, a differenza di una videocamera?', ['Trasmette le immagini alla regia, che sceglie cosa mandare in onda', 'Registra su pellicola', 'Si usa solo a mano senza stativo'], 'La telecamera non registra: trasmette alla cabina di regia.'],
+    ['Quale macchina è considerata la «macchina da cinema per eccellenza»?', ['La cinepresa', 'L’handycam', 'La telecamera'], 'La cinepresa è pesante e ha sempre bisogno di uno stativo.'],
+    ['Perché il camcorder a spalla garantisce più stabilità?', ['Perché è pesante e si appoggia alla spalla', 'Perché ha tre sensori', 'Perché non ha obiettivo'], 'Il peso evita i tremolii tipici della mano.'],
+    ['Che tipo di lente c’è nell’obiettivo?', ['Una lente convessa che fa convergere i raggi verso il sensore', 'Una lente concava', 'Una lente piatta senza effetto'], 'I raggi convergono in un punto poco oltre la lente, dove si trova il sensore.'],
+    ['Come funziona il sistema a tre sensori?', ['Ogni sensore cattura un colore primario RGB e i dati si uniscono', 'Tre sensori catturano lo stesso colore', 'Tre sensori catturano il suono'], 'Il vantaggio è una maggiore fedeltà cromatica.'],
+    ['Quali informazioni mostrano mirino e monitor oltre all’immagine?', ['Settaggio, minutaggio, batteria e memoria residua', 'Solo il sonoro', 'Solo il titolo del film'], 'Il monitor offre inoltre una visione più ampia della ripresa.'],
+    ['Che cos’è il dolly?', ['Un carrello su cui si monta la videocamera, di solito su binari', 'Un braccio comandato a distanza', 'Un cavo sospeso'], 'Con il dolly si fanno le carrellate.'],
+    ['Che cos’è la sky-cam?', ['Una videocamera appesa a un cavo d’acciaio sospeso, comandata a distanza', 'Una steadycam per correre', 'Un tipo di treppiede'], 'Permette riprese dall’alto sopra campo e pubblico.'],
+    // --- Manifesto cinematografico (locandina) ---
+    ['Da dove arrivano spesso le immagini usate per la locandina?', ['Dalle foto di scena', 'Dai fogli di spoglio', 'Dalle liberatorie'], 'Il fotografo di scena scatta durante le riprese o mette in posa gli attori.'],
+    ['Che cos’è una tagline sulla locandina?', ['Una frase breve di richiamo', 'Il nome del distributore', 'La data di fine riprese'], 'Una frase breve e memorabile che accompagna il titolo.'],
+    ['Quale documento della promozione contiene sinossi, cast e troupe, note di regia e foto di scena?', ['Il press kit', 'La locandina', 'Il piano di lavorazione'], 'Il press kit (cartella stampa) raccoglie il materiale per i giornalisti.'],
+    ['Qual è la differenza tra trailer e teaser?', ['Il teaser è ancora più corto del trailer', 'Il teaser è più lungo del trailer', 'Sono identici'], 'Il trailer dura circa 1-2 minuti, il teaser anche meno.'],
+    // --- Storia del cinema delle origini ---
+    ['Chi diresse Viaggio nella Luna (1902)?', ['Georges Méliès', 'Edwin Porter', 'Louis Lumière'], 'Girato nel suo studio di Montreuil, con scenografie e trucchi.'],
+    ['Quale film del 1903 di Edwin Porter usa un montaggio narrativo di scene diverse?', ['Assalto al treno (The Great Train Robbery)', 'Il cantante di jazz', 'Tempi moderni'], 'Fu uno dei primi film a raccontare con il montaggio.'],
+    ['Che cosa dimostra l’esperimento di Kuleshov?', ['Che il significato di un volto cambia in base all’immagine che lo segue', 'Che il colore cambia il sonoro', 'Che lo zoom deforma i volti'], 'Il montaggio crea significato accostando le inquadrature.'],
+    ['Quale film del 1936 di Chaplin critica la catena di montaggio?', ['Tempi moderni', 'La febbre dell’oro', 'Il monello'], 'Chaplin racconta il lavoro in fabbrica con ironia.'],
+    ['Quale film del 1941 di Orson Welles è famoso per la profondità di campo?', ['Quarto potere (Citizen Kane)', 'Casablanca', 'Via col vento'], 'Tutti i piani restano a fuoco insieme.'],
+    ['Chi diresse Ombre rosse (1939), girato nella Monument Valley?', ['John Ford', 'Alfred Hitchcock', 'Michael Curtiz'], 'Ombre rosse è un western classico.'],
+    ['Quale film del 1942 con Humphrey Bogart e Ingrid Bergman fu diretto da Michael Curtiz?', ['Casablanca', 'Il mago di Oz', 'Ombre rosse'], 'Casablanca è un classico di Hollywood.'],
+    ['Che cos’è il neorealismo italiano?', ['Un cinema del dopoguerra con ambienti reali e spesso attori non professionisti', 'Un cinema di grandi scenografie in studio', 'Un cinema di sola animazione'], 'Rossellini, De Sica e Visconti raccontarono l’Italia vera subito dopo la guerra.'],
+  ];
+  var QS_BOSS = [
+    // --- Microfoni ---
+    ['Quale affermazione sul microfono a condensatore è corretta?', ['Richiede alimentazione esterna e rende voci brillanti e morbide', 'È il più robusto e resiste bene alle cadute', 'Non ha diaframma e funziona senza alimentazione'], 'Il condensatore è più delicato del dinamico e richiede alimentazione esterna.'],
+    ['Quale affermazione sul lavalier è corretta?', ['Si posiziona sugli abiti e può generare rumore di sfregamento', 'Si posiziona su un’asta boom e non può essere wireless', 'Ha schema a figura di 8 per riprendere due persone'], 'Il lavalier può essere a filo o wireless.'],
+    ['Quale schema polare attenua i suoni che arrivano da dietro il microfono (a 180°)?', ['Cardioide', 'Omnidirezionale', 'Bidirezionale'], 'Il bidirezionale capta fronte e retro; l’omnidirezionale capta tutto.'],
+    ['Quale affermazione su ipercardioide e supercardioide è corretta?', ['Hanno una direzionalità frontale stretta ma un piccolo lobo posteriore', 'Non captano nulla sul retro', 'Captano il suono a 360°'], 'Il piccolo lobo posteriore li distingue dal cardioide.'],
+    ['Dove capta il suono lo schema a figura di 8?', ['Davanti e dietro, attenuando i lati a 90° e 270°', 'Solo davanti, attenuando il retro', 'Solo ai lati a 90° e 270°'], 'Fronte e retro sì, lati no.'],
+    ['Quale affermazione sullo shotgun è corretta?', ['Ha corpo lungo e sottile, è direzionale e lavora anche a distanza', 'È piccolissimo e si nasconde sotto i vestiti', 'Capta il suono in modo uguale da ogni direzione'], 'È il microfono tipico dell’asta boom.'],
+    ['Per registrare una batteria rock dal vivo quale microfono si sceglie?', ['Un dinamico, perché sopporta pressioni sonore molto alte', 'Un condensatore da studio, perché è molto robusto', 'Un lavalier, per il suo schema omnidirezionale'], 'Il condensatore è più delicato.'],
+    ['Quale coppia di caratteristiche è corretta?', ['Dinamico: robusto e senza phantom; condensatore: delicato e con alimentazione esterna', 'Dinamico: delicato e con phantom +48V; condensatore: robusto', 'Entrambi richiedono phantom +48V per funzionare'], 'Il dinamico non richiede phantom power.'],
+    // --- Telecamere e videocamere ---
+    ['Quale abbinamento sulle categorie di videocamere è corretto?', ['Consumer: automatismi; prosumer: manuale e automatico; professionali: pieno controllo', 'Consumer: manuale e automatico; prosumer: solo automatismi; professionali: solo automatismi', 'Consumer: pieno controllo; prosumer: automatismi; professionali: manuale e automatico'], 'Più si sale di categoria, più cresce il controllo dell’operatore.'],
+    ['Quale affermazione su telecamera e cinepresa è corretta?', ['La telecamera trasmette alla regia senza registrare; la cinepresa ha sempre bisogno di uno stativo', 'La telecamera registra su memoria interna; la cinepresa si usa sempre a mano', 'La cinepresa serve per le dirette TV; la telecamera è la macchina da cinema'], 'Sono due strumenti diversi, con usi diversi.'],
+    ['Quale affermazione sul camcorder è corretta?', ['È a spalla e pesante: il peso garantisce più stabilità', 'È leggero e si regge con una mano', 'È sempre consumer e senza accessori'], 'La descrizione «una mano» è dell’handycam.'],
+    ['Quale descrizione dell’obiettivo è corretta?', ['Una lente convessa fa convergere i raggi poco oltre la lente, dove sta il sensore', 'Una lente concava fa convergere i raggi sul sensore', 'Il sensore sta davanti alla lente e il diaframma dopo il sensore'], 'La lente è convessa, non concava.'],
+    ['Perché le videocamere professionali tendono ad avere un solo sensore?', ['Per non surriscaldare il processore con troppi dati da elaborare', 'Perché un solo sensore dà colori più fedeli di tre', 'Perché tre sensori non catturano il verde'], 'Con tre sensori i dati da elaborare sono molti e il processore rischia di scaldarsi.'],
+    ['Quale affermazione sullo shutter è corretta?', ['È un otturatore elettronico sul sensore e gira 25 volte al secondo (25 fps)', 'È un otturatore meccanico davanti all’obiettivo che gira 50 volte al secondo', 'È un sinonimo di diaframma e regola la luce con le lamelle'], 'Il diaframma è un’altra cosa: lamelle metalliche.'],
+    ['Quale abbinamento stativo-descrizione è corretto?', ['Louma: gru snodabile comandata a distanza, senza operatore a bordo', 'Sky-cam: carrello su binari', 'Dolly: videocamera appesa a un cavo d’acciaio'], 'Il carrello su binari è il dolly; il cavo d’acciaio è la sky-cam.'],
+    ['Quale affermazione su mirino e monitor delle videocamere digitali è corretta?', ['Il mirino è elettronico (micro-pannello LCD con oculare); il monitor offre una visione più ampia', 'Il mirino è ottico nelle professionali; il monitor serve solo a rivedere le riprese', 'Il mirino mostra solo l’immagine; le informazioni compaiono solo nel monitor'], 'Entrambi mostrano immagine e informazioni di ripresa.'],
+    // --- Manifesto cinematografico (locandina) ---
+    ['Quale elenco contiene gli elementi tipici di una locandina?', ['Immagine, titolo, nomi principali e data di uscita', 'Sinossi completa, note di regia e contatti', 'Spoglio, budget e piano di lavorazione'], 'Sinossi e note di regia stanno nel press kit.'],
+    ['Quale affermazione è corretta?', ['La locandina promuove il film; il press kit raccoglie sinossi, cast e troupe, note di regia e foto', 'La locandina contiene la sinossi completa e le note di regia; il press kit è l’immagine con il titolo', 'Press kit e locandina sono sinonimi'], 'Sono due strumenti diversi della promozione.'],
+    ['Chi scatta le foto di scena usate per la promozione?', ['Il fotografo di scena', 'Il direttore della fotografia', 'L’aiuto regista'], 'La promozione si prepara già durante le riprese.'],
+    // --- Storia del cinema delle origini ---
+    ['Quale ordine cronologico è corretto?', ['Lumière (1895), Viaggio nella Luna (1902), Il cantante di jazz (1927), Quarto potere (1941)', 'Viaggio nella Luna (1902), Lumière (1895), Quarto potere (1941), Il cantante di jazz (1927)', 'Il cantante di jazz (1927), Lumière (1895), Viaggio nella Luna (1902), Quarto potere (1941)'], 'Dai Lumière al sonoro fino a Welles.'],
+    ['Quale affermazione su Lumière e Méliès è corretta?', ['I Lumière riprendevano la realtà con le vedute; Méliès creava illusioni e trucchi', 'Méliès girava vedute di vita reale; i Lumière inventarono i trucchi e le fantasie', 'Entrambi giravano solo film sonori'], 'Realtà contro illusione.'],
+    ['Quale affermazione su Il cantante di jazz (1927) è corretta?', ['Usò il Vitaphone, con il suono registrato su disco', 'Fu girato a colori in Technicolor', 'Fu il primo film di Chaplin'], 'Il Vitaphone sincronizzava un disco con la proiezione.'],
+    ['Quale film di Chaplin è il primo con dialoghi davvero parlati?', ['Il grande dittatore (1940)', 'Tempi moderni (1936)', 'Luci della città (1931)'], 'Nei film precedenti c’erano musica ed effetti.'],
+    ['Chi diresse Ladri di biciclette (1948)?', ['Vittorio De Sica', 'Roberto Rossellini', 'Luchino Visconti'], 'Un film simbolo del neorealismo.'],
+  ];
+  var QS = QS_EASY.concat(QS_MED, QS_BOSS);
+
+  var POOL = [
+    { n: 'Più forza', d: 'Tutti i tuoi attacchi fanno 3 danni in più.', f: function () { P.atk += 3; } },
+    { n: 'Più cuore', d: '+20 punti vita massimi e ti curi di 20.', f: function () { P.maxHp += 20; P.hp = Math.min(P.maxHp, P.hp + 20); } },
+    { n: 'Più energia', d: '+1 energia massima: puoi usare più Tecniche di fila.', f: function () { P.maxEn++; } },
+    { n: 'Pausa caffè', d: 'Il Prof. Malato ti offre un caffè: recuperi tutti i punti vita.', f: function () { P.hp = P.maxHp; } },
+    { n: 'Pausa bagno', d: 'Posso andare in bagno? Recuperi 30 punti vita e al prossimo quadro il Prof. Malato parte con il 30% di vita in meno.', f: function () { P.hp = Math.min(P.maxHp, P.hp + 30); P.bath = true; } },
+    { n: 'Salta la verifica', d: 'Prof, oggi niente verifica! Nel primo turno del prossimo quadro subisci metà dei danni.', f: function () { P.free = true; } },
+    { n: 'Aiuto del pubblico', d: '+2 aiuti del pubblico: nelle domande tolgono una risposta sbagliata.', f: function () { P.fifty += 2; } },
+    { n: 'Corso di montaggio', d: 'La Cura guarisce 10 punti vita in più.', f: function () { P.healBonus += 10; } }
+  ];
+
+  var fin = false, P = null, E = null, enc = 0, deck = [], busy = false, fx = { hHit: 0, eHit: 0, hAtk: 0, eAtk: 0, pulse: 0 }, nums = [];
+
+  var decks = [[], [], []];
+  function lvIdx() { return Math.max(0, DIFFS.indexOf(LV)); }
+  /* Le domande già viste vengono ricordate sul telefono: quando si rigioca escono prima quelle nuove. */
+  var SEEN_KEY = 'bss_5e_empoli_domande_viste_v1';
+  function loadSeen() {
+    try { var o = JSON.parse(localStorage.getItem(SEEN_KEY) || '{}'); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; }
+  }
+  function saveSeen() { try { localStorage.setItem(SEEN_KEY, JSON.stringify(seenMem)); } catch (e) {} }
+  var seenMem = loadSeen();
+  function qKey(q) { return q[0] + '|' + q[1][0]; }
+  function nextQ() {
+    var t = lvIdx(), src = [QS_EASY, QS_MED, QS_BOSS][t];
+    var seen = Array.isArray(seenMem[t]) ? seenMem[t] : [];
+    if (!decks[t].length) {
+      var fresh = src.filter(function (q) { return seen.indexOf(qKey(q)) < 0; });
+      if (!fresh.length) { seen = []; fresh = src.slice(); }
+      decks[t] = shuffle(fresh);
+    }
+    var q = decks[t].pop();
+    if (seen.indexOf(qKey(q)) < 0) seen.push(qKey(q));
+    seenMem[t] = seen; saveSeen();
+    return q;
+  }
+
+  /* ---------- interfaccia ---------- */
+  function log(s) { $('log').textContent = s; }
+  function intentText() {
+    var m = E.moves[E.i % E.moves.length], d;
+    if (m.k === 'atk') d = 'colpisce per ' + m.v;
+    else if (m.k === 'heavy') d = 'MOSSA SPECIALE da ' + m.v;
+    else if (m.k === 'drain') d = 'ti toglie ' + m.v + ' energia e colpisce per 4';
+    else d = 'si cura di ' + m.v;
+    return m.t + ': ' + d;
+  }
+  function updateUI() {
+    $('scene').textContent = 'Scena ' + (enc + 1) + ' di ' + ENEMIES.length + (enc > 0 && P ? ' · ' + RANKS[enc - 1] : '');
+    if (E) {
+      $('ecard').hidden = false; $('ename').textContent = E.n; $('etxt').textContent = E.hp + ' / ' + E.maxHp;
+      $('ebar').firstChild.style.width = (100 * E.hp / E.maxHp) + '%';
+      $('intent').innerHTML = ''; var b = h('b', '', 'Prossima mossa: '); $('intent').appendChild(b); $('intent').appendChild(document.createTextNode(E.hp > 0 ? intentText() : '—'));
+    }
+    if (P) {
+      $('hcard').hidden = false; $('hname').textContent = P.cls.n; $('htxt').textContent = P.hp + ' / ' + P.maxHp + ' vita';
+      $('hbar').firstChild.style.width = (100 * P.hp / P.maxHp) + '%';
+      var pips = $('pips'); pips.innerHTML = '';
+      pips.appendChild(document.createTextNode('Energia '));
+      for (var i = 0; i < P.maxEn; i++) { var d = document.createElement('i'); if (i < P.en) d.className = 'on'; pips.appendChild(d); }
+      if (P.guard) pips.appendChild(document.createTextNode(' · in difesa'));
+    }
+  }
+  function panel(nodes) {
+    var p = $('panel'); p.innerHTML = ''; nodes.forEach(function (n) { p.appendChild(n); });
+    if (nodes.length) { try { p.scrollIntoView({ block: 'nearest', behavior: RM ? 'auto' : 'smooth' }); } catch (e) {} }
+  }
+  function btn(title, sub, fn, cls) {
+    var b = h('button'); b.type = 'button'; if (cls) b.className = cls;
+    b.appendChild(h('b', '', title)); if (sub) b.appendChild(h('small', '', sub));
+    b.addEventListener('click', fn); return b;
+  }
+
+  var DIFFS = [
+    { n: 'Facile', d: 'Per chi ha qualche difficoltà. Il Prof. Malato è debole e hai 3 aiuti del pubblico.', hp: 0.5, dmg: 0.6, fifty: 3 },
+    { n: 'Medio', d: 'Serve aver studiato un po’. Il Prof. Malato è nella media e hai 1 aiuto del pubblico.', hp: 0.85, dmg: 0.95, fifty: 1 },
+    { n: 'Boss', d: 'Difficilissimo: il Prof. Malato al massimo. Per batterlo bisogna aver studiato davvero. Nessun aiuto del pubblico.', hp: 1.1, dmg: 1.05, fifty: 0 }
+  ];
+  var LV = DIFFS[1];
+
+  function showStart() {
+    clearTimeout(idleT); fin = false; $('ecard').hidden = true; $('hcard').hidden = true; P = null; $('scene').textContent = '';
+    var d0 = ENEMIES[ENEMIES.length - 1];
+    E = { n: d0.n, art: 'devil', boss: true, hp: d0.hp, maxHp: d0.hp, moves: d0.moves, i: 0, f: '' };
+    shout('Sfidami, se osi!', 1e9);
+    log('Il set è pronto. Scegli il livello: più è alto, più devi aver studiato.');
+    var nodes = [h('p', 'big', 'Scegli il livello')];
+    DIFFS.forEach(function (dv) {
+      nodes.push(btn(dv.n, dv.d, function () { LV = dv; showClasses(); }));
+    });
+    nodes.push(h('p', 't', 'Le domande parlano di storia del cinema e di linguaggio cinematografico: inquadrature, movimenti di macchina, luce, colore.'));
+    panel(nodes);
+  }
+
+  function showClasses() {
+    log('Livello ' + LV.n + '. Scegli il tuo ruolo: in ogni quadro ti aspetta il Prof. Malato.');
+    var nodes = [h('p', 'big', 'Scegli il tuo ruolo')];
+    CLASSES.forEach(function (c) {
+      var cb = btn(c.n, c.d + ' Vita ' + c.hp + ', attacco ' + c.atk + ', energia ' + c.en + '.', function () { startRun(c); });
+      ['pointerenter', 'focus'].forEach(function (ev) { cb.addEventListener(ev, function () { preview = c; }); });
+      nodes.push(cb);
+    });
+    nodes.push(btn('Cambia livello', '', showStart));
+    nodes.push(h('p', 't', 'Le tecniche speciali fanno più danni se rispondi bene a una domanda di cinema.'));
+    panel(nodes);
+  }
+
+  function startRun(c) {
+    say = null; preview = null;
+    if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} }
+    if (ac && ac.resume) ac.resume();
+    P = { cls: c, hp: c.hp, maxHp: c.hp, en: c.en, maxEn: c.en, atk: c.atk, crit: c.crit, heal: c.heal, gf: c.gf, guard: false, fifty: LV.fifty, healBonus: 0 };
+    enc = 0; decks = [[], [], []]; startFight();
+  }
+
+  function startFight() {
+    var s = ENEMIES[enc];
+    E = { mask: maskFor(enc), n: s.n, art: s.art, cos: s.cos, boss: !!s.boss, regen: s.regen || 0, hp: Math.round(s.hp * LV.hp), maxHp: Math.round(s.hp * LV.hp), moves: s.moves.map(function (m) { return { k: m.k, t: m.t, v: m.k === 'drain' ? m.v : Math.max(1, Math.round(m.v * (m.k === 'heal' ? LV.hp : LV.dmg))) }; }), i: 0, f: s.f };
+    P.streak = 0; P.guard = !!P.free; P.free = false; if (P.bath) { E.hp = Math.round(E.maxHp * 0.7); P.bath = false; } busy = false; updateUI();
+    log(E.n + ' compare! ' + E.f);
+    showActions();
+  }
+
+  var idleT = null, WAIT_ACTION = [30000, 20000, 16000], WAIT_Q = [20000, 15000, 15000];
+  function dm(n) { return Math.max(1, Math.round(n * LV.dmg)); }
+  var EVENTS = [
+    { say: 'Vai dal preside! Subito!', log: 'Il Prof. Malato ti manda dal preside: perdi 1 energia e prendi una nota.', f: function () { P.en = Math.max(0, P.en - 1); hurtHero(dm(6)); } },
+    { say: 'Niente ricreazione per te!', log: 'Il Prof. Malato ti toglie la ricreazione: perdi 2 energia.', f: function () { P.en = Math.max(0, P.en - 2); } },
+    { say: 'Convoco i tuoi genitori!', log: 'Il Prof. Malato convoca i tuoi genitori.', f: function () { hurtHero(dm(10)); } },
+    { say: 'Ti metto 2: mi sei antipatico!', log: 'Il Prof. Malato ti mette 2 perché gli sei antipatico.', f: function () { hurtHero(dm(7)); } }
+  ];
+  function surprise() {
+    var ev = EVENTS[rnd(0, EVENTS.length - 1)]; fx.eAtk = 0.3; log(ev.log); ev.f(); shout(ev.say, 2800); laugh(); updateUI();
+  }
+  async function idle() {
+    if (busy || !P || !E || E.hp <= 0) return;
+    var me = E; busy = true; panel([]); surprise(); await wait(1300);
+    if (E !== me || fin || !P) return;
+    if (P.hp <= 0) return endRun(false);
+    busy = false; showActions();
+  }
+
+  function showActions() {
+    var heal = Math.round((20 + P.healBonus) * P.heal);
+    var g = h('div', 'grid');
+    var a = btn('Attacco', 'Colpisci il Prof. Malato. Fa pochi danni, ma ricarichi 1 energia.', function () { act('basic'); });
+    var t = btn('Tecnica', 'Costa 2. Domanda di cinema: se rispondi giusto colpisci forte.', function () { act('tech'); }); t.disabled = P.en < 2;
+    var c = btn('Difesa', 'Ti ripari: in questo turno subisci metà dei danni. Ricarichi 1 energia.', function () { act('guard'); });
+    var d = btn('Cura', 'Recuperi ' + heal + ' punti vita. Costa 3 energia.', function () { act('heal'); }); d.disabled = P.en < 3 || P.hp >= P.maxHp;
+    [a, t, c, d].forEach(function (x) { g.appendChild(x); });
+    var wa = WAIT_ACTION[lvIdx()] / 1000;
+    panel([g, h('p', 't', 'Sbrigati: se aspetti più di ' + wa + ' secondi il Prof. Malato interviene!')]);
+    clearTimeout(idleT); idleT = setTimeout(idle, WAIT_ACTION[lvIdx()]);
+  }
+
+  function ask(q) {
+    return new Promise(function (resolve) {
+      var correct = q[1][0], opts = shuffle(q[1]), nodes = [h('p', 't', 'Domanda ' + ['facile', 'media', 'da boss'][lvIdx()]), h('p', 'q', q[0])], buttons = [], answered = false;
+      var wrap = h('div', ''); wrap.style.display = 'grid'; wrap.style.gap = '8px';
+      opts.forEach(function (o) {
+        var b = btn(o, '', function () { choose(o, b); }); buttons.push([o, b]); wrap.appendChild(b);
+      });
+      nodes.push(h('p', 't', 'Hai ' + (WAIT_Q[lvIdx()] / 1000) + ' secondi per rispondere.'));
+      nodes.push(wrap);
+      var fb = null;
+      var qT = setTimeout(function () { if (!answered) choose(null, null); }, WAIT_Q[lvIdx()]);
+      if (P.fifty > 0) {
+        fb = btn('Aiuto del pubblico (' + P.fifty + ')', 'Toglie una risposta sbagliata.', function () {
+          if (answered) return; P.fifty--; fb.disabled = true; fb.firstChild.textContent = 'Aiuto usato';
+          var wrongs = buttons.filter(function (x) { return x[0] !== correct; });
+          shuffle(wrongs).slice(0, 1).forEach(function (x) { x[1].disabled = true; });
+        });
+        nodes.push(fb);
+      }
+      panel(nodes);
+      function choose(o, b) {
+        if (answered) return; answered = true; clearTimeout(qT);
+        var ok = o === correct;
+        buttons.forEach(function (x) { x[1].disabled = true; if (x[0] === correct) x[1].classList.add('ok'); });
+        if (!ok) { if (b) b.classList.add('bad'); if (o === null) surprise(); else { shout(pickLine(), 4500); laugh(); } }
+        if (fb) fb.disabled = true;
+        sfx(ok ? 700 : 180, ok ? 1100 : 90, 0.25, ok ? 'triangle' : 'sawtooth', 0.06);
+        var ex = h('p', 'ex', (ok ? 'Giusto! ' : o === null ? 'Tempo scaduto! ' : 'Il Prof. Malato ride: «' + lastLine + '» ') + q[2]);
+        wrap.parentNode.insertBefore(ex, fb || null);
+        var go = btn(ok ? 'Colpisci!' : 'Continua', '', function () { resolve(ok); }, 'go');
+        if (fb) fb.hidden = true;
+        $('panel').appendChild(go);
+        try { go.focus({ preventScroll: true }); go.scrollIntoView({ block: 'nearest', behavior: RM ? 'auto' : 'smooth' }); } catch (e) {}
+      }
+    });
+  }
+
+  var say = null, preview = null, lastLine = '';
+  var LINES = ['Ah ah ah! Ti ho fregato!', 'Che bel coraggio hai a sfidarmi!', 'Che belle spalle rubate all’agricoltura!', 'Ti faccio un’offerta che non puoi rifiutare: la ripetizione!',
+    'Amo l’odore di una verifica al mattino!', 'Dici a me? No, dici a TE: hai sbagliato!', 'Non conosci il potere del lato oscuro... dei compiti!'];
+  var HIT_LINES = ['La tua bocciatura è vicina!', 'Ti abbasso il voto... e anche la media!', 'A settembre ti aspetta l’esame di riparazione!',
+    'Il tuo futuro? Un bel debito formativo!', 'Ti segno un bel due sul registro!', 'Scrivi cento volte: non disturberò il Prof. Malato!',
+    'Chiamo i tuoi genitori... tutti e due!', 'La tua media scende, come la tua dignità!', 'Ti sbatto fuori dal set!', 'Ti boccio e ti rimando a casa!',
+    'Nessuno può battere il Prof. Malato!', 'Sono imbattibile: ho il registro dalla mia parte!', 'Arrenditi: io qui comando da trent’anni!'];
+  var LOW_LINES = ['Vai a dormire, che hai sonno!', 'Tornatene a casa, baby!', 'Sbadigli? A nanna, che domani c’è scuola!', 'Sei stanco? Il letto ti aspetta!'];
+  var lastHit = '';
+  function pickHit() { var l; do { l = HIT_LINES[rnd(0, HIT_LINES.length - 1)]; } while (l === lastHit && HIT_LINES.length > 1); lastHit = l; return l; }
+  function maskFor(n) { return n === 0 ? 0 : ((n - 1) % 5) + 1; }
+  function pickLine() { var l; do { l = LINES[rnd(0, LINES.length - 1)]; } while (l === lastLine && LINES.length > 1); lastLine = l; return l; }
+  function shout(txt, ms) { say = { txt: txt, t: ms / 1000 }; }
+  function laugh() { [0, 160, 320].forEach(function (d, i) { setTimeout(function () { sfx(420 - i * 70, 300 - i * 60, 0.13, 'square', 0.045); }, d); }); }
+
+  /* ---------- combattimento ---------- */
+  function num(txt, who, col) { nums.push({ txt: String(txt), x: who === 'e' ? 270 : 90, y: 90, t: 0, col: col || '#ffd97a' }); }
+  var REGEN = ['Effetto speciale: ferite cancellate in post-produzione!'];
+  function hurtEnemy(d) {
+    E.hp = Math.max(0, E.hp - d); fx.eHit = 0.35; num('-' + d, 'e'); sfx(240, 90, 0.2, 'square', 0.06);
+    if (E.regen && E.hp > 0) {
+      var g = Math.min(E.regen, E.maxHp - E.hp);
+      if (g > 0) { E.hp += g; num('+' + g, 'e', '#8ee6a6'); log($('log').textContent + ' ' + E.n + ': ' + REGEN[0]); }
+    }
+    updateUI();
+  }
+  function hurtHero(d) {
+    if (P.guard) d = Math.round(d * P.gf);
+    P.hp = Math.max(0, P.hp - d); fx.hHit = 0.35; num('-' + d, 'h', '#ff8a7a'); sfx(200, 70, 0.25, 'sawtooth', 0.06); updateUI();
+    if (P.hp > 0) {
+      P.streak = (P.streak || 0) + 1;
+      if (P.hp <= P.maxHp * 0.35 && Math.random() < 0.6) shout(LOW_LINES[rnd(0, LOW_LINES.length - 1)], 3500);
+      else if (P.streak >= 2) { shout('Ti distruggo!', 3500); P.streak = 0; } else shout(pickHit(), 3200);
+      laugh();
+    }
+  }
+
+  async function act(kind) {
+    if (busy) return; busy = true; var d; clearTimeout(idleT);
+    fx.hAtk = 0.3;
+    if (kind === 'basic') {
+      d = P.atk + rnd(0, 3);
+      if (P.crit && Math.random() < P.crit) { d *= 2; log('Luce perfetta! Colpo critico.'); } else log('Sferri un attacco.');
+      P.en = Math.min(P.maxEn, P.en + 1); await wait(350); hurtEnemy(d);
+    } else if (kind === 'tech') {
+      P.en -= 2; updateUI();
+      var ok = await ask(nextQ());
+      if (P.hp <= 0) return endRun(false);
+      if (ok) { d = Math.round(P.atk * 2.2) + rnd(0, 3); log('Tecnica riuscita!'); } else { d = Math.max(2, Math.round(P.atk * 0.4)); log('Hai sbagliato: il Prof. Malato ride, «' + lastLine + '»'); }
+      fx.hAtk = 0.3; await wait(300); hurtEnemy(d);
+    } else if (kind === 'guard') {
+      P.guard = true; P.en = Math.min(P.maxEn, P.en + 1); log('Ti ripari: in questo turno subirai metà dei danni.'); sfx(300, 400, 0.15, 'triangle', 0.04); updateUI();
+    } else if (kind === 'heal') {
+      P.en -= 3; var hv = Math.round((20 + P.healBonus) * P.heal); P.hp = Math.min(P.maxHp, P.hp + hv); num('+' + hv, 'h', '#8ee6a6');
+      log('Ti curi.'); sfx(500, 900, 0.3, 'triangle', 0.06); updateUI();
+    }
+    panel([]);
+    await wait(650);
+    if (E.hp <= 0) return winFight();
+    await enemyTurn();
+    if (P.hp <= 0) return endRun(false);
+    busy = false; updateUI(); showActions();
+  }
+
+  async function enemyTurn() {
+    if (E.i > 0 && P.hp > 3 && Math.random() < 0.07) {
+      log(E.n + ' lancia una mossa speciale: Bocciatura totale!'); fx.eAtk = 0.5; await wait(600);
+      var lost = P.hp - 1; P.hp = 1; P.streak = 0; fx.hHit = 0.6; num('-' + lost, 'h', '#ff8a7a'); sfx(120, 40, 0.6, 'sawtooth', 0.08);
+      shout('BOCCIATURA TOTALE! Ti resta un filo di voto!', 3800); laugh(); updateUI();
+      P.guard = false; await wait(900); return;
+    }
+    var m = E.moves[E.i % E.moves.length];
+    log(E.n + (m.k === 'heavy' ? ' lancia una mossa speciale: ' : ': ') + m.t + '!'); fx.eAtk = 0.3; await wait(500);
+    if (m.k === 'atk' || m.k === 'heavy') hurtHero(m.v);
+    else if (m.k === 'drain') { P.en = Math.max(0, P.en - m.v); hurtHero(4); }
+    else if (m.k === 'heal') { P.streak = 0; E.hp = Math.min(E.maxHp, E.hp + m.v); num('+' + m.v, 'e', '#8ee6a6'); sfx(500, 800, 0.25, 'triangle', 0.05); }
+    E.i++; P.guard = false; updateUI(); await wait(550);
+  }
+
+  async function winFight() {
+    log('Hai sconfitto ' + E.n + '!'); sfx(520, 1040, 0.5, 'triangle', 0.07); updateUI();
+    await wait(1000);
+    if (enc === ENEMIES.length - 1) return finale();
+    P.hp = Math.min(P.maxHp, P.hp + 10); P.en = P.maxEn; showTaunt();
+  }
+
+  async function showTaunt() {
+    var q = 'Pensavi di avermi battuto, ma le ferite le rigenero in post.';
+    E.ko = true; E.hp = 0; updateUI(); $('ecard').hidden = true; panel([]); log('');
+    sfx(300, 80, 0.6, 'sawtooth', 0.05);
+    await wait(2000);
+    E.ko = false; E.hp = E.maxHp; E.mask = maskFor(enc + 1); num('Rigenerato!', 'e', '#8ee6a6'); sfx(300, 900, 0.5, 'triangle', 0.06);
+    var WHY = ['', '(Dietro la maschera c’è sempre il Prof. Malato: è finito il budget per pagare altri cattivi.)',
+      '(È sempre il Prof. Malato: niente soldi per gli attori, e il cinema muto costa meno.)',
+      '(È sempre lui: gli effetti speciali veri costavano troppo.)',
+      '(È sempre lui: con poco budget, il Prof. Malato dà sfogo ai suoi desideri più reconditi.)',
+      '(Non ti fare strane idee: è un gattino letale!)'];
+    q += ' ' + WHY[maskFor(enc + 1)];
+    log(q); shout(q, 9000);
+    panel([btn('Avanti', '', showReward, 'go')]);
+  }
+
+  var RANKS = ['Comparsa', 'Stagista del set', 'Segretario di edizione', 'Aiuto regista', 'Operatore di macchina', 'Direttore della fotografia', 'Regista emergente', 'Regista da festival', 'Candidato all’Oscar'];
+  var MSGS = ['Bravissimo, hai superato il livello 1!', 'Ottimo lavoro, livello 2 superato!', 'Grande! Livello 3 superato!', 'Bene così: livello 4 superato!',
+    'Sei a metà strada: livello 5 superato!', 'Fortissimo! Livello 6 superato: il Prof. Malato inizia a sudare.', 'Incredibile! Livello 7 superato!',
+    'Sei una macchina: livello 8 superato!', 'Quasi un maestro! Livello 9 superato: manca solo l’ultimo scontro.'];
+  function stars(n) { var t = ''; for (var i = 0; i < ENEMIES.length; i++) t += i < n ? '★' : '☆'; return t; }
+  function showReward() {
+    log(''); sfx(380 + enc * 45, 760 + enc * 60, 0.35, 'triangle', 0.06);
+    var badge = h('div', 'card credits'); badge.appendChild(h('p', 'k', 'Nuovo riconoscimento')); badge.appendChild(h('p', 'big', stars(enc + 1))); badge.appendChild(h('p', '', RANKS[enc]));
+    var picks = shuffle(POOL).slice(0, 3), nodes = [h('p', 'big', MSGS[enc]), badge,
+      h('p', 't', 'Quadro ' + (enc + 1) + ' di ' + ENEMIES.length + ' superato. Scegli un premio per il prossimo quadro:')];
+    picks.forEach(function (p) {
+      nodes.push(btn(p.n, p.d, function () { p.f(); enc++; startFight(); }));
+    });
+    nodes.push(h('p', 't', 'Prima di ripartire recuperi anche 10 punti vita e tutta l’energia.'));
+    panel(nodes);
+  }
+
+  function fanfare() { [0, 180, 360, 600].forEach(function (d, i) { setTimeout(function () { sfx(440 + i * 110, 660 + i * 130, 0.35, 'triangle', 0.07); }, d); }); }
+
+  function finale() {
+    clearTimeout(idleT); busy = true; $('ecard').hidden = true; E.ko = false; E.hp = 1; panel([]);
+    var steps = [
+      { say: 'Nooo! Non può finire così…', log: 'Il Prof. Malato barcolla e si tiene la testa. Poi, in una nuvola di brillantini…' },
+      { say: 'Che bello, hai vinto! Congratulazioni!', log: 'Il Prof. Malato si trasforma in una principessa e applaude felice.', morph: true },
+      { say: 'Sei riuscito a vincere contro tutte le mie maschere!', log: 'Drago, attore del cinema muto, alieno, ballerina, gattino: erano tutti lui, per mettere alla prova quello che hai imparato.' },
+      { say: 'Microfoni, telecamere e locandina: esame superato!', log: 'La verifica finale è andata benissimo. Voto: 10 e lode.' },
+      { say: 'Tutti in sala: stasera c’è la prima!', log: 'Il film esce senza tagli e il pubblico applaude in piedi.', party: true }
+    ];
+    var i = 0;
+    function step() {
+      var st = steps[i]; say = null; log(st.log); shout(st.say, 1e9);
+      if (st.morph) { E.mask = 6; fin = true; num('Puff!', 'e', '#ff9ccb'); fanfare(); }
+      else if (st.party) { fin = true; fanfare(); } else sfx(300 + i * 80, 500 + i * 80, 0.25, 'triangle', 0.05);
+      panel([btn(i < steps.length - 1 ? 'Avanti' : 'Titoli di coda', '', function () { i++; if (i < steps.length) step(); else credits(); }, 'go')]);
+    }
+    step();
+  }
+
+  function credits() {
+    say = null; log('');
+    var lines = [['k', 'Titoli di coda'], ['', 'Nel ruolo di eroe: ' + P.cls.n], ['', 'Livello: ' + LV.n], ['', 'Con: tutta la classe, nel ruolo dei protagonisti'],
+      ['', 'Cattivo, maschere varie e principessa finale: il Prof. Malato'], ['', 'Effetti speciali: pochi, il budget era finito'],
+      ['', 'Nessuna verifica è stata maltrattata durante le riprese'], ['k', 'Ciak d’oro come miglior film'], ['', 'Riconoscimento finale: Leggenda del cinema ' + stars(ENEMIES.length)]];
+    var box = h('div', 'card credits');
+    lines.forEach(function (l, n) { var p = h('p', l[0], l[1]); p.style.animationDelay = (n * 0.7) + 's'; box.appendChild(p); });
+    var end = h('p', 'big', 'Hai vinto il festival!'); end.style.animationDelay = (lines.length * 0.7) + 's'; box.appendChild(end);
+    panel([box, btn('Gioca ancora', 'Scegli di nuovo il tuo ruolo.', showStart, 'go')]);
+    updateUI(); $('ecard').hidden = true;
+  }
+
+  function endRun(win) {
+    clearTimeout(idleT); busy = true; $('ecard').hidden = true; if (win && E) E.ko = true;
+    if (!win) { shout('Hasta la vista, studente! Ah ah ah!', 8000); laugh(); }
+    log(win ? 'Il Prof. Malato è a terra. Il film esce senza tagli!' : 'Il set è sciolto. Ma ogni regista riprova.');
+    sfx(win ? 520 : 150, win ? 1040 : 60, 0.6, win ? 'triangle' : 'sawtooth', 0.07);
+    panel([h('p', 'big', win ? 'Hai vinto il festival!' : 'Fine delle riprese'),
+      h('p', 't', win ? 'Hai sconfitto tutti i nemici del set, compreso il Prof. Malato.' : 'Sei arrivato alla scena ' + (enc + 1) + ' di ' + ENEMIES.length + '.'),
+      btn('Gioca ancora', 'Scegli di nuovo il tuo ruolo.', showStart, 'go')]);
+    updateUI();
+  }
+
+  /* ---------- scena ---------- */
+  function rr(x, y, w, hh, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + hh, r); ctx.arcTo(x + w, y + hh, x, y + hh, r); ctx.arcTo(x, y + hh, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+  function circ(x, y, r) { ctx.beginPath(); ctx.arc(x, y, r, 0, 6.2832); }
+  var T = 0;
+
+  function drawHero(x, y) {
+    var c = P ? P.cls : (preview || CLASSES[0]), bob = Math.sin(T * 3) * 2, sx = fx.hHit > 0 && !RM ? (Math.random() - 0.5) * 8 : 0;
+    ctx.save(); ctx.translate(x + sx + fx.hAtk * 70, y + bob);
+    ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.ellipse(0, 2 - bob, 22, 5, 0, 0, 6.2832); ctx.fill();
+    ctx.fillStyle = '#1a1a24'; ctx.fillRect(-10, -22, 7, 22); ctx.fillRect(3, -22, 7, 22);
+    ctx.fillStyle = c.col; rr(-14, -62, 28, 42, 6); ctx.fill();
+    ctx.fillStyle = '#e8c9a0'; circ(0, -74, 12); ctx.fill();
+    ctx.fillStyle = '#111'; circ(4, -76, 1.8); ctx.fill();
+    if (c.id === 'reg') {
+      ctx.fillStyle = '#15151c'; ctx.beginPath(); ctx.ellipse(-1, -85, 15, 5, 0, 0, 6.2832); ctx.fill(); circ(-1, -88, 8); ctx.fill();
+      ctx.fillStyle = '#e3a82b'; ctx.beginPath(); ctx.moveTo(14, -48); ctx.lineTo(36, -60); ctx.lineTo(36, -36); ctx.closePath(); ctx.fill();
+    } else if (c.id === 'dop') {
+      ctx.fillStyle = '#15151c'; ctx.fillRect(-12, -88, 24, 7); ctx.fillRect(2, -83, 18, 3);
+      ctx.fillStyle = '#2a2f3a'; ctx.fillRect(12, -58, 24, 16); ctx.fillStyle = '#e3a82b'; ctx.fillRect(36, -54, 5, 8);
+      circ(18, -62, 5); ctx.fillStyle = '#8a93a8'; ctx.fill(); circ(29, -62, 5); ctx.fill();
+    } else {
+      ctx.strokeStyle = '#111'; ctx.lineWidth = 2; circ(-3, -76, 4); ctx.stroke(); circ(6, -76, 4); ctx.stroke();
+      ctx.fillStyle = '#f1e4c8'; ctx.save(); ctx.rotate(-0.2); ctx.fillRect(-14, -60, 7, 40); ctx.restore();
+      ctx.strokeStyle = '#d7dbe3'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(16, -40); ctx.lineTo(36, -62); ctx.moveTo(36, -40); ctx.lineTo(16, -62); ctx.stroke();
+    }
+    if (fx.hHit > 0) { ctx.globalAlpha = 0.5; ctx.fillStyle = '#ff6a5a'; rr(-14, -62, 28, 42, 6); ctx.fill(); }
+    ctx.restore();
+  }
+
+  function drawMask(k) {
+    var wob = Math.sin(T * 3) * 0.6;
+    ctx.save(); ctx.translate(0, wob); ctx.lineWidth = 1.2; ctx.strokeStyle = '#1a1a1a';
+    function oval(rx, ry, c) { ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(0, 0, rx, ry, 0, 0, 6.2832); ctx.fill(); ctx.stroke(); }
+    if (k === 1) {
+      ctx.fillStyle = '#1f7a42'; [[-11, -14, -14, -26], [0, -18, 0, -30], [11, -14, 14, -26]].forEach(function (p) { ctx.beginPath(); ctx.moveTo(p[0] - 4, p[1]); ctx.lineTo(p[2], p[3]); ctx.lineTo(p[0] + 4, p[1]); ctx.closePath(); ctx.fill(); ctx.stroke(); });
+      oval(18, 20, '#2f9e5a');
+      ctx.fillStyle = '#ffd23c'; circ(-8, -6, 4.5); ctx.fill(); ctx.stroke(); circ(8, -6, 4.5); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#111'; ctx.fillRect(-8.6, -9.5, 1.4, 7); ctx.fillRect(7.2, -9.5, 1.4, 7);
+      ctx.fillStyle = '#3fb36b'; ctx.beginPath(); ctx.ellipse(0, 8, 13, 9, 0, 0, 6.2832); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#143d24'; circ(-4, 5, 1.6); ctx.fill(); circ(4, 5, 1.6); ctx.fill();
+      ctx.fillStyle = '#fff'; [-7, 7].forEach(function (fx2) { ctx.beginPath(); ctx.moveTo(fx2 - 2.5, 14); ctx.lineTo(fx2, 20); ctx.lineTo(fx2 + 2.5, 14); ctx.closePath(); ctx.fill(); ctx.stroke(); });
+    } else if (k === 2) {
+      ctx.fillStyle = '#111'; circ(-19, -7, 5); ctx.fill(); circ(19, -7, 5); ctx.fill();
+      oval(17, 20, '#fbf8f0');
+      ctx.fillStyle = '#111'; ctx.beginPath(); ctx.moveTo(-14, -9); ctx.quadraticCurveTo(-8, -18, -2, -9); ctx.lineTo(-3, -7); ctx.quadraticCurveTo(-8, -13, -13, -6); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(14, -9); ctx.quadraticCurveTo(8, -18, 2, -9); ctx.lineTo(3, -7); ctx.quadraticCurveTo(8, -13, 13, -6); ctx.fill();
+      ctx.fillStyle = '#111'; circ(-6, -3, 2.2); ctx.fill(); circ(6, -3, 2.2); ctx.fill();
+      ctx.fillStyle = '#0b0b0b'; ctx.beginPath(); ctx.moveTo(-6, 9); ctx.quadraticCurveTo(-3, 5, 0, 7); ctx.quadraticCurveTo(3, 5, 6, 9); ctx.quadraticCurveTo(0, 16, -6, 9); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = 'rgba(160,160,160,.35)'; circ(-11, 5, 3); ctx.fill(); circ(11, 5, 3); ctx.fill();
+      ctx.fillStyle = '#111'; ctx.beginPath(); ctx.ellipse(0, -17, 21, 4, 0, 0, 6.2832); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(-12, -17); ctx.quadraticCurveTo(-13, -34, 0, -34); ctx.quadraticCurveTo(13, -34, 12, -17); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#444'; ctx.fillRect(-12, -22, 24, 2.5);
+    } else if (k === 3) {
+      oval(15, 21, '#9ad17a');
+      ctx.fillStyle = '#0b0b10'; [-1, 1].forEach(function (d) { ctx.beginPath(); ctx.moveTo(d * 3, -9); ctx.quadraticCurveTo(d * 17, -10, d * 13, 3); ctx.quadraticCurveTo(d * 4, 0, d * 3, -9); ctx.fill(); });
+      ctx.fillStyle = 'rgba(255,255,255,.7)'; circ(-9, -5, 1.5); ctx.fill(); circ(9, -5, 1.5); ctx.fill();
+      ctx.fillStyle = '#5a8a43'; circ(-1.5, 7, 1); ctx.fill(); circ(1.5, 7, 1); ctx.fill();
+      ctx.strokeStyle = '#3a5a2a'; ctx.beginPath(); ctx.moveTo(-4, 14); ctx.lineTo(4, 14); ctx.stroke();
+    } else if (k === 4) {
+      ctx.fillStyle = '#4a2f22'; circ(0, -24, 7); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#ff7eb6'; ctx.beginPath(); ctx.moveTo(0, -18); ctx.lineTo(-9, -22); ctx.lineTo(-9, -14); ctx.closePath(); ctx.fill(); ctx.beginPath(); ctx.moveTo(0, -18); ctx.lineTo(9, -22); ctx.lineTo(9, -14); ctx.closePath(); ctx.fill();
+      oval(15, 20, '#f6d3c8');
+      ctx.fillStyle = '#4a2f22'; ctx.beginPath(); ctx.ellipse(0, -13, 15, 8, 0, Math.PI, 6.2832); ctx.fill();
+      ctx.strokeStyle = '#1a1a1a'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(-6, -3, 3.5, 0.2, 2.9); ctx.stroke(); ctx.beginPath(); ctx.arc(6, -3, 3.5, 0.2, 2.9); ctx.stroke();
+      ctx.lineWidth = 1; [[-10, -4, -12, -7], [-8, -2, -11, -3], [10, -4, 12, -7], [8, -2, 11, -3]].forEach(function (l) { ctx.beginPath(); ctx.moveTo(l[0], l[1]); ctx.lineTo(l[2], l[3]); ctx.stroke(); });
+      ctx.fillStyle = 'rgba(255,100,140,.5)'; circ(-10, 5, 3.4); ctx.fill(); circ(10, 5, 3.4); ctx.fill();
+      ctx.fillStyle = '#d0213f'; ctx.beginPath(); ctx.moveTo(-4, 11); ctx.quadraticCurveTo(0, 8, 4, 11); ctx.quadraticCurveTo(0, 16, -4, 11); ctx.fill();
+    } else if (k === 5) {
+      ctx.fillStyle = '#e3a15a'; [-1, 1].forEach(function (d) { ctx.beginPath(); ctx.moveTo(d * 6, -15); ctx.lineTo(d * 16, -31); ctx.lineTo(d * 17, -10); ctx.closePath(); ctx.fill(); ctx.stroke(); });
+      ctx.fillStyle = '#ffb3c1'; [-1, 1].forEach(function (d) { ctx.beginPath(); ctx.moveTo(d * 8, -14); ctx.lineTo(d * 14, -25); ctx.lineTo(d * 14.5, -12); ctx.closePath(); ctx.fill(); });
+      oval(18, 19, '#f0b36a');
+      ctx.strokeStyle = '#b8742c'; ctx.lineWidth = 1.6; [-1, 1].forEach(function (d) { for (var si = 0; si < 3; si++) { ctx.beginPath(); ctx.moveTo(d * 16, -6 + si * 4); ctx.lineTo(d * 11, -5 + si * 4); ctx.stroke(); } });
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.ellipse(0, 8, 9, 7, 0, 0, 6.2832); ctx.fill();
+      ctx.fillStyle = '#7dd36a'; circ(-7, -4, 4); ctx.fill(); ctx.stroke(); circ(7, -4, 4); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#111'; ctx.fillRect(-7.6, -7.5, 1.3, 7); ctx.fillRect(6.3, -7.5, 1.3, 7);
+      ctx.fillStyle = '#ff7e9b'; ctx.beginPath(); ctx.moveTo(-2.5, 3); ctx.lineTo(2.5, 3); ctx.lineTo(0, 6); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = '#1a1a1a'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(0, 6); ctx.lineTo(0, 8); ctx.moveTo(0, 8); ctx.quadraticCurveTo(-3, 11, -6, 8); ctx.moveTo(0, 8); ctx.quadraticCurveTo(3, 11, 6, 8); ctx.stroke();
+      ctx.lineWidth = 1; ctx.strokeStyle = '#fff'; [[-9, 6, -19, 3], [-9, 8, -19, 9], [9, 6, 19, 3], [9, 8, 19, 9]].forEach(function (l) { ctx.beginPath(); ctx.moveTo(l[0], l[1]); ctx.lineTo(l[2], l[3]); ctx.stroke(); });
+    } else if (k === 6) {
+      ctx.fillStyle = '#f2c94c'; ctx.beginPath(); ctx.moveTo(-17, -6); ctx.quadraticCurveTo(-24, 26, -12, 36); ctx.lineTo(12, 36); ctx.quadraticCurveTo(24, 26, 17, -6); ctx.quadraticCurveTo(0, -30, -17, -6); ctx.closePath(); ctx.fill(); ctx.stroke();
+      oval(14, 19, '#f8dccf');
+      ctx.fillStyle = '#f2c94c'; ctx.beginPath(); ctx.ellipse(0, -13, 15, 8, 0, Math.PI, 6.2832); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(-14, -12); ctx.quadraticCurveTo(-4, -8, 0, -15); ctx.quadraticCurveTo(5, -8, 14, -12); ctx.quadraticCurveTo(0, -19, -14, -12); ctx.fill();
+      ctx.fillStyle = '#ffd24a'; ctx.beginPath(); ctx.moveTo(-10, -17); ctx.lineTo(-10, -26); ctx.lineTo(-5, -21); ctx.lineTo(0, -29); ctx.lineTo(5, -21); ctx.lineTo(10, -26); ctx.lineTo(10, -17); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#ff4f9a'; circ(0, -21, 2.2); ctx.fill();
+      ctx.strokeStyle = '#1a1a1a'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(-6, -1, 3.4, 3.6, 5.8); ctx.stroke(); ctx.beginPath(); ctx.arc(6, -1, 3.4, 3.6, 5.8); ctx.stroke();
+      ctx.lineWidth = 1; [[-10, -3, -12, -6], [-9, -1, -12, -2], [10, -3, 12, -6], [9, -1, 12, -2]].forEach(function (l) { ctx.beginPath(); ctx.moveTo(l[0], l[1]); ctx.lineTo(l[2], l[3]); ctx.stroke(); });
+      ctx.fillStyle = 'rgba(255,100,140,.55)'; circ(-10, 6, 3.4); ctx.fill(); circ(10, 6, 3.4); ctx.fill();
+      ctx.fillStyle = '#d0213f'; ctx.beginPath(); ctx.moveTo(-5, 10); ctx.quadraticCurveTo(0, 18, 5, 10); ctx.quadraticCurveTo(0, 12, -5, 10); ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function drawEnemy(x, y) {
+    var a = E ? E.art : 'critic', bob = (E && E.ko) ? 0 : Math.sin(T * 2.5 + 1) * 3, s = E && E.boss ? 1.25 : 1;
+    var sx = fx.eHit > 0 && !RM ? (Math.random() - 0.5) * 8 : 0;
+    ctx.save(); ctx.translate(x + sx - fx.eAtk * 70, y + bob); ctx.scale(s, s);
+    if (E && E.ko) { ctx.translate(30, -20); ctx.rotate(-1.45); }
+    ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.ellipse(0, 2 - bob, 30, 6, 0, 0, 6.2832); ctx.fill();
+    var skin = '#e0b894';
+    if (a === 'critic') {
+      ctx.fillStyle = '#1a1a24'; ctx.fillRect(-10, -22, 7, 22); ctx.fillRect(3, -22, 7, 22);
+      ctx.fillStyle = '#2b2b36'; rr(-18, -68, 36, 48, 6); ctx.fill();
+      ctx.fillStyle = skin; circ(0, -82, 13); ctx.fill();
+      ctx.strokeStyle = '#111'; ctx.lineWidth = 2; circ(-6, -84, 4.5); ctx.stroke(); circ(6, -84, 4.5); ctx.stroke(); ctx.beginPath(); ctx.moveTo(-1.5, -84); ctx.lineTo(1.5, -84); ctx.moveTo(-11, -91); ctx.lineTo(-2, -88); ctx.moveTo(11, -91); ctx.lineTo(2, -88); ctx.moveTo(-5, -74); ctx.quadraticCurveTo(0, -78, 5, -74); ctx.stroke();
+      ctx.fillStyle = '#f1e4c8'; rr(-82, -142, 62, 28, 8); ctx.fill(); ctx.beginPath(); ctx.moveTo(-34, -114); ctx.lineTo(-24, -104); ctx.lineTo(-24, -114); ctx.fill();
+      ctx.fillStyle = '#b5382a'; ctx.font = 'bold 15px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('1 su 5', -51, -123);
+    } else if (a === 'prod') {
+      ctx.fillStyle = '#1a1a24'; ctx.fillRect(-16, -16, 10, 16); ctx.fillRect(6, -16, 10, 16);
+      ctx.fillStyle = '#6b4a2b'; circ(0, -46, 34); ctx.fill();
+      ctx.fillStyle = skin; circ(0, -92, 15); ctx.fill();
+      ctx.fillStyle = '#15151c'; ctx.fillRect(-11, -124, 22, 18); ctx.fillRect(-18, -108, 36, 4);
+      ctx.fillStyle = '#111'; circ(-5, -94, 2); ctx.fill(); circ(5, -94, 2); ctx.fill();
+      ctx.fillStyle = '#a0522d'; ctx.fillRect(8, -88, 18, 4); ctx.fillStyle = '#ff9a3c'; circ(27, -86, 3); ctx.fill();
+      ctx.fillStyle = '#f1e4c8'; ctx.font = 'bold 30px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('$', 0, -36);
+    } else if (a === 'block') {
+      ctx.fillStyle = '#1a1a24'; ctx.fillRect(-14, -16, 8, 16); ctx.fillRect(6, -16, 8, 16);
+      ctx.fillStyle = '#efe3c2'; rr(-32, -108, 64, 94, 4); ctx.fill();
+      ctx.strokeStyle = 'rgba(0,0,0,.18)'; ctx.lineWidth = 1; for (var i = 0; i < 5; i++) { ctx.beginPath(); ctx.moveTo(-24, -40 + i * 7); ctx.lineTo(24, -40 + i * 7); ctx.stroke(); }
+      ctx.strokeStyle = '#111'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(-20, -86); ctx.lineTo(-6, -78); ctx.moveTo(20, -86); ctx.lineTo(6, -78); ctx.stroke();
+      ctx.fillStyle = '#111'; circ(-11, -72, 3.5); ctx.fill(); circ(11, -72, 3.5); ctx.fill();
+      ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-12, -56); ctx.lineTo(-6, -60); ctx.lineTo(0, -56); ctx.lineTo(6, -60); ctx.lineTo(12, -56); ctx.stroke();
+      ctx.strokeStyle = '#b5382a'; ctx.beginPath(); ctx.moveTo(-26, -100); ctx.lineTo(10, -94); ctx.lineTo(-20, -90); ctx.lineTo(22, -102); ctx.stroke();
+    } else if (a === 'cut') {
+      var open = 0.28 + Math.sin(T * 4) * 0.18;
+      ctx.translate(0, -62);
+      [-1, 1].forEach(function (sg) {
+        ctx.save(); ctx.rotate(sg * open); ctx.fillStyle = '#c9ced6';
+        ctx.beginPath(); ctx.moveTo(-5, 0); ctx.lineTo(5, 0); ctx.lineTo(0, -62); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = '#e3a82b'; ctx.lineWidth = 5; circ(sg * 8, 34, 11); ctx.stroke(); ctx.restore();
+      });
+      ctx.fillStyle = '#fff'; circ(-5, -2, 6); ctx.fill(); circ(7, -2, 6); ctx.fill(); ctx.fillStyle = '#111'; circ(-4, -1, 2.6); ctx.fill(); circ(8, -1, 2.6); ctx.fill();
+    } else if (a === 'devil') {
+      var tw = Math.sin(T * 4) * 5, dev = !E.mask;
+      if ((E.mask === 4 || E.mask === 6) && !E.ko) ctx.rotate(Math.sin(T * 2.2) * 0.07);
+      if (dev) {
+      ctx.strokeStyle = '#c0201a'; ctx.lineWidth = 5; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(18, -34); ctx.bezierCurveTo(54, -30, 56, -66, 36, -80 + tw); ctx.stroke();
+      ctx.fillStyle = '#c0201a'; ctx.beginPath(); ctx.moveTo(27, -78 + tw); ctx.lineTo(45, -78 + tw); ctx.lineTo(36, -96 + tw); ctx.closePath(); ctx.fill();
+      }
+      ctx.fillStyle = '#1a1a24'; ctx.fillRect(-12, -24, 9, 24); ctx.fillRect(3, -24, 9, 24);
+      ctx.fillStyle = '#1a1a24'; ctx.fillRect(-15, -30, 30, 10);
+      ctx.strokeStyle = '#e0b894'; ctx.lineWidth = 6; ctx.lineCap = 'round';
+      var dance = E.mask === 4 && !E.ko;
+      ctx.beginPath();
+      if (dance) { ctx.moveTo(-21, -68); ctx.quadraticCurveTo(-36, -102, -8, -125); ctx.moveTo(21, -68); ctx.quadraticCurveTo(36, -102, 8, -125); }
+      else { ctx.moveTo(-21, -66); ctx.lineTo(-29, -46); ctx.moveTo(21, -66); ctx.lineTo(29, -46); }
+      ctx.stroke();
+      if (dance) { ctx.fillStyle = '#e0b894'; circ(-7, -125, 4.4); ctx.fill(); circ(7, -125, 4.4); ctx.fill(); }
+      ctx.fillStyle = '#7a1424'; ctx.beginPath(); ctx.moveTo(-20, -72); ctx.lineTo(20, -72); ctx.quadraticCurveTo(25, -52, 25, -42); ctx.quadraticCurveTo(25, -26, 0, -24); ctx.quadraticCurveTo(-25, -26, -25, -42); ctx.quadraticCurveTo(-25, -52, -20, -72); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,.14)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(0, -42, 19, 0.35, Math.PI - 0.35); ctx.stroke();
+      ctx.fillStyle = '#7a1424'; ctx.fillRect(-27, -70, 10, 11); ctx.fillRect(17, -70, 10, 11);
+      ctx.fillStyle = '#e8d8b4'; ctx.font = 'bold 9px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('CIAK', 0, -58);
+      if (E.mask === 6) {
+        var gg = ctx.createLinearGradient(0, -72, 0, 0); gg.addColorStop(0, '#ff9ccb'); gg.addColorStop(1, '#ff6fb0');
+        ctx.fillStyle = gg; ctx.strokeStyle = '#c2467f'; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.moveTo(-16, -70); ctx.lineTo(16, -70); ctx.quadraticCurveTo(22, -40, 40, 0); ctx.lineTo(-40, 0); ctx.quadraticCurveTo(-22, -40, -16, -70); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#ffd24a'; ctx.fillRect(-16, -50, 32, 4);
+        ctx.fillStyle = '#fff'; [[-22, -14], [0, -24], [24, -10], [-8, -6], [12, -30]].forEach(function (d) { circ(d[0], d[1], 1.6); ctx.fill(); });
+      }
+      if (dev) {
+      ctx.strokeStyle = '#5a4630'; ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(-31, -22); ctx.lineTo(-36, -100); ctx.stroke();
+      ctx.strokeStyle = '#d3d8e0'; ctx.lineWidth = 2.6; ctx.beginPath(); ctx.moveTo(-45, -116); ctx.quadraticCurveTo(-45, -101, -36, -101); ctx.quadraticCurveTo(-27, -101, -27, -116); ctx.moveTo(-36, -101); ctx.lineTo(-36, -121); ctx.stroke();
+      ctx.fillStyle = '#d3d8e0'; [[-45, -116], [-36, -121], [-27, -116]].forEach(function (p) { ctx.beginPath(); ctx.moveTo(p[0] - 2.6, p[1]); ctx.lineTo(p[0] + 2.6, p[1]); ctx.lineTo(p[0], p[1] - 7); ctx.closePath(); ctx.fill(); });
+      }
+      if (!dance) { ctx.fillStyle = '#e0b894'; circ(-30, -46, 4.6); ctx.fill(); }
+      ctx.fillStyle = '#e0b894'; circ(0, -86, 14); ctx.fill();
+      ctx.fillStyle = '#5f5f66'; ctx.beginPath(); ctx.moveTo(-13.5, -88); ctx.quadraticCurveTo(-15, -103, 0, -102); ctx.quadraticCurveTo(15, -103, 13.5, -88); ctx.quadraticCurveTo(0, -95, -13.5, -88); ctx.closePath(); ctx.fill();
+      if (dev) {
+      [-1, 1].forEach(function (sg) {
+        ctx.save(); ctx.scale(sg, 1);
+        var hg = ctx.createLinearGradient(6, -96, 16, -114); hg.addColorStop(0, '#6e0c0a'); hg.addColorStop(1, '#e0392b');
+        ctx.fillStyle = hg; ctx.beginPath(); ctx.moveTo(3, -97); ctx.quadraticCurveTo(5, -107, 14, -115);
+        ctx.quadraticCurveTo(13, -105, 13.5, -94); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = '#2a0504'; ctx.lineWidth = 1; ctx.stroke();
+        ctx.restore();
+      });
+      }
+      ctx.fillStyle = '#a3a3a8'; ctx.beginPath(); ctx.moveTo(-13.5, -83); ctx.quadraticCurveTo(-15, -67, 0, -67); ctx.quadraticCurveTo(15, -67, 13.5, -83); ctx.quadraticCurveTo(0, -76, -13.5, -83); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = '#111'; ctx.lineWidth = 2; circ(-6, -87, 5); ctx.stroke(); circ(6, -87, 5); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-1, -87); ctx.lineTo(1, -87); ctx.moveTo(-12, -93); ctx.lineTo(-3, -92.5); ctx.moveTo(12, -93); ctx.lineTo(3, -92.5); ctx.stroke();
+      ctx.fillStyle = '#111'; circ(-6, -87, 1.6); ctx.fill(); circ(6, -87, 1.6); ctx.fill();
+      if (E.ko) { ctx.strokeStyle = '#111'; ctx.lineWidth = 2; ctx.beginPath(); [-6, 6].forEach(function (ex) { ctx.moveTo(ex - 3, -90); ctx.lineTo(ex + 3, -84); ctx.moveTo(ex + 3, -90); ctx.lineTo(ex - 3, -84); }); ctx.stroke(); }
+      ctx.fillStyle = '#fff'; ctx.strokeStyle = '#3a1a14'; ctx.lineWidth = 0.8;
+      [-2.7, 0.1].forEach(function (bx) { rr(bx, -79.2, 2.6, 3.4, 1.1); ctx.fill(); ctx.stroke(); });
+      ctx.strokeStyle = '#2a1a14'; ctx.lineWidth = 1.4; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(-5.5, -80.5); ctx.quadraticCurveTo(0, -77.5, 5.5, -80.5); ctx.stroke();
+      ctx.lineWidth = 1.1; ctx.beginPath(); ctx.arc(-7, -81.5, 1.4, 1.2, 3.6); ctx.stroke(); ctx.beginPath(); ctx.arc(7, -81.5, 1.4, -0.5, 1.95); ctx.stroke();
+      if (E.mask && !E.ko) { ctx.save(); ctx.translate(0, -88); ctx.scale(1.05, 1.05); drawMask(E.mask); ctx.restore(); }
+      if (E.mask === 4 && !E.ko) {
+        var sw = Math.sin(T * 5) * 1.5;
+        ctx.strokeStyle = '#c2467f'; ctx.lineWidth = 1;
+        [['#ff9ccb', 31, 8], ['#ffb3d9', 27, 7], ['#ff8bc2', 23, 6]].forEach(function (L, li2) {
+          ctx.fillStyle = L[0]; ctx.beginPath(); ctx.ellipse(sw * (li2 - 1), -34 + li2 * -2, L[1], L[2], 0, 0, 6.2832); ctx.fill(); ctx.stroke();
+        });
+        ctx.fillStyle = '#ff6fb0'; ctx.fillRect(-14, -50, 28, 4);
+      }
+      ctx.textAlign = 'center';
+      if (E.cos === 'critic') {
+        ctx.fillStyle = '#f1e4c8'; rr(-92, -128, 58, 24, 8); ctx.fill(); ctx.beginPath(); ctx.moveTo(-46, -104); ctx.lineTo(-38, -96); ctx.lineTo(-36, -104); ctx.fill();
+        ctx.fillStyle = '#b5382a'; ctx.font = 'bold 14px sans-serif'; ctx.fillText('1 su 5', -63, -111);
+      } else if (E.cos === 'prod') {
+        ctx.fillStyle = '#f1e4c8'; ctx.font = 'bold 28px sans-serif'; ctx.fillText('$', 0, -36);
+        ctx.fillStyle = '#a0522d'; ctx.fillRect(8, -80, 18, 4); ctx.fillStyle = '#ff9a3c'; circ(27, -78, 3); ctx.fill();
+      } else if (E.cos === 'block') {
+        ctx.fillStyle = '#efe3c2'; rr(24, -64, 30, 40, 3); ctx.fill(); ctx.strokeStyle = 'rgba(0,0,0,.25)'; ctx.lineWidth = 1;
+        for (var li = 0; li < 4; li++) { ctx.beginPath(); ctx.moveTo(28, -54 + li * 8); ctx.lineTo(50, -54 + li * 8); ctx.stroke(); }
+      } else if (E.cos === 'cut') {
+        ctx.strokeStyle = '#c9ced6'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(22, -50); ctx.lineTo(46, -82); ctx.moveTo(22, -82); ctx.lineTo(46, -50); ctx.stroke();
+        ctx.strokeStyle = '#e3a82b'; ctx.lineWidth = 3; circ(20, -44, 5); ctx.stroke(); circ(20, -88, 5); ctx.stroke();
+      } else if (E.cos === 'censor') {
+        ctx.fillStyle = '#b5382a'; circ(34, -42, 16); ctx.fill(); ctx.fillStyle = '#f1e4c8'; ctx.font = 'bold 13px sans-serif'; ctx.fillText('NO', 34, -38);
+      }
+    } else {
+      ctx.fillStyle = '#0c0c12'; ctx.fillRect(-12, -26, 9, 26); ctx.fillRect(3, -26, 9, 26);
+      ctx.fillStyle = '#15151c'; rr(-22, -104, 44, 82, 6); ctx.fill();
+      ctx.fillStyle = skin; circ(0, -118, 14); ctx.fill();
+      ctx.fillStyle = '#000'; ctx.fillRect(-15, -123, 30, 8);
+      ctx.fillStyle = '#15151c'; ctx.fillRect(-16, -136, 32, 8);
+      ctx.fillStyle = '#b5382a'; circ(-44, -66, 24); ctx.fill(); ctx.strokeStyle = '#f1e4c8'; ctx.lineWidth = 3; circ(-44, -66, 19); ctx.stroke();
+      ctx.fillStyle = '#f1e4c8'; ctx.font = 'bold 15px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('NO', -44, -61);
+      ctx.fillStyle = '#b5382a'; ctx.fillRect(-22, -64, 8, 6);
+    }
+    if (fx.eHit > 0) { ctx.globalAlpha = 0.35; ctx.fillStyle = '#fff'; ctx.fillRect(-40, -140, 80, 140); }
+    ctx.restore();
+  }
+
+  function drawScene() {
+    var g = ctx.createLinearGradient(0, 0, 0, 200); g.addColorStop(0, '#1a1f3a'); g.addColorStop(1, '#2a2236');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, 360, 200);
+    ctx.fillStyle = 'rgba(255,230,160,.07)';
+    ctx.beginPath(); ctx.moveTo(70, 0); ctx.lineTo(30, 175); ctx.lineTo(150, 175); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(290, 0); ctx.lineTo(240, 175); ctx.lineTo(340, 175); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#3a2a2f'; ctx.fillRect(0, 172, 360, 28);
+    ctx.strokeStyle = 'rgba(0,0,0,.35)'; ctx.lineWidth = 1; for (var x = 0; x < 360; x += 36) { ctx.beginPath(); ctx.moveTo(x, 172); ctx.lineTo(x - 14, 200); ctx.stroke(); }
+    ctx.fillStyle = '#6b1a2a'; ctx.fillRect(0, 0, 26, 175); ctx.fillRect(334, 0, 26, 175);
+    for (var i = 0; i < 4; i++) { ctx.fillStyle = 'rgba(0,0,0,' + (0.15 + 0.1 * (i % 2)) + ')'; ctx.fillRect(i * 6 + 1, 0, 3, 175); ctx.fillRect(334 + i * 6 + 1, 0, 3, 175); }
+    ctx.fillStyle = '#e3a82b'; ctx.fillRect(0, 0, 360, 4);
+    drawHero(90, 170);
+    if (E && (E.hp > 0 || E.ko)) drawEnemy(272, 170);
+    if (say && E && !E.ko) {
+      ctx.font = 'bold 13px "Alegreya Sans", sans-serif'; ctx.textAlign = 'center';
+      var words = say.txt.split(' '), lines = [], cur = '';
+      words.forEach(function (w) { var t = cur ? cur + ' ' + w : w; if (ctx.measureText(t).width > 148 && cur) { lines.push(cur); cur = w; } else cur = t; });
+      lines.push(cur);
+      var bh = 14 + lines.length * 16, bx = 22, bw = 166;
+      ctx.fillStyle = '#f1e4c8'; rr(bx, 8, bw, bh, 10); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(160, 8 + bh - 1); ctx.lineTo(194, 8 + bh + 12); ctx.lineTo(176, 8 + bh - 1); ctx.fill();
+      ctx.fillStyle = '#8a1f1a'; lines.forEach(function (l, n) { ctx.fillText(l, bx + bw / 2, 8 + 19 + n * 16); });
+    }
+    if (E && E.ko) {
+      ctx.fillStyle = '#ffd97a';
+      for (var si = 0; si < 3; si++) {
+        var sa = T * 3 + si * 2.1, sx0 = 203 + Math.cos(sa) * 22, sy0 = 104 + Math.sin(sa) * 7;
+        ctx.beginPath();
+        for (var pi = 0; pi < 10; pi++) { var pa = -1.5708 + pi * 0.6283, pr = pi % 2 ? 2.6 : 6; ctx.lineTo(sx0 + Math.cos(pa) * pr, sy0 + Math.sin(pa) * pr); }
+        ctx.closePath(); ctx.fill();
+      }
+    }
+    if (fin) {
+      var cols = ['#e3a82b', '#d6453d', '#5aa9e6', '#4fb477', '#f1e4c8'];
+      for (var k = 0; k < 44; k++) {
+        var cx = (k * 53) % 340 + 10 + Math.sin(T * 2 + k) * 8, cy = ((RM ? 0 : T * 55) + k * 37) % 210 - 10;
+        ctx.save(); ctx.translate(cx, cy); ctx.rotate(T * 2 + k); ctx.fillStyle = cols[k % 5]; ctx.fillRect(-3, -2, 6, 4); ctx.restore();
+      }
+    }
+    ctx.textAlign = 'center';
+    for (var n = nums.length - 1; n >= 0; n--) {
+      var q = nums[n]; q.t += 0.016; if (q.t > 1) { nums.splice(n, 1); continue; }
+      ctx.globalAlpha = 1 - q.t; ctx.font = '900 24px "Cinzel Decorative", Georgia, serif'; ctx.lineWidth = 4; ctx.strokeStyle = '#0d1220';
+      ctx.strokeText(q.txt, q.x, q.y - q.t * 40); ctx.fillStyle = q.col; ctx.fillText(q.txt, q.x, q.y - q.t * 40); ctx.globalAlpha = 1;
+    }
+  }
+
+  function frame(now) {
+    requestAnimationFrame(frame); T = now / 1000;
+    if (say) { say.t -= 0.016; if (say.t <= 0) say = null; }
+    ['hHit', 'eHit', 'hAtk', 'eAtk'].forEach(function (k) { if (fx[k] > 0) fx[k] = Math.max(0, fx[k] - 0.016); });
+    var dpr = Math.min(window.devicePixelRatio || 1, 2), w = cv.clientWidth;
+    if (w && cv.width !== Math.round(w * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(w * dpr * 200 / 360); }
+    ctx.setTransform(cv.width / 360, 0, 0, cv.width / 360, 0, 0); drawScene();
+  }
+
+  showStart(); requestAnimationFrame(frame);
+})();
+</script>
+
+</body></html>
