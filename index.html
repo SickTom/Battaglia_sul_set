@@ -71,6 +71,21 @@ button.go small { color: #3d2c0a; }
 @keyframes cr { to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .credits p { opacity: 1; animation: none; } }
 @media (max-width: 380px) { .grid { grid-template-columns: 1fr; } }
+.rep { display: grid; gap: 10px; }
+.rep h2 { font-family: var(--display); font-size: 22px; color: var(--gold); margin: 0; text-align: center; }
+.rep .verdict { text-align: center; font-family: var(--display); font-weight: 900; font-size: 26px; padding: 10px; border-radius: 10px; border: 3px solid; margin: 0; }
+.rep .verdict.w { color: #8ee6a6; border-color: var(--hp); background: #17382a; }
+.rep .verdict.l { color: #ff9a9a; border-color: var(--foe); background: #3a1b1d; }
+.rep dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 0; font-size: 16px; }
+.rep dt { color: var(--muted); } .rep dd { margin: 0; font-weight: 700; text-align: right; }
+.rep h3 { margin: 6px 0 0; font-size: 17px; color: var(--gold); border-bottom: 1px solid var(--line); padding-bottom: 3px; }
+.rep ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; font-size: 14.5px; }
+.rep li { padding: 6px 8px; border-left: 4px solid var(--hp); background: #101830; }
+.rep li.x { border-left-color: var(--foe); }
+.rep li small { display: block; color: var(--muted); font-size: 13.5px; margin-top: 2px; }
+.rep li small b { color: var(--cream); font-weight: 700; }
+.rep input { font-family: var(--body); font-size: 18px; width: 100%; box-sizing: border-box; padding: 10px; border-radius: 10px; border: 2px solid var(--gold); background: #0a0f1c; color: var(--cream); }
+.rep .hint { text-align: center; color: var(--muted); font-size: 14px; margin: 0; }
 </style>
 
 <main id="app">
@@ -428,7 +443,7 @@ button.go small { color: #3d2c0a; }
   var LV = DIFFS[1];
 
   function showStart() {
-    clearTimeout(idleT); fin = false; $('ecard').hidden = true; $('hcard').hidden = true; P = null; $('scene').textContent = '';
+    $('cv').style.display = ''; clearTimeout(idleT); fin = false; $('ecard').hidden = true; $('hcard').hidden = true; P = null; $('scene').textContent = '';
     var d0 = ENEMIES[ENEMIES.length - 1];
     E = { n: d0.n, art: 'devil', boss: true, hp: d0.hp, maxHp: d0.hp, moves: d0.moves, i: 0, f: '' };
     shout('Sfidami, se osi!', 1e9);
@@ -459,7 +474,7 @@ button.go small { color: #3d2c0a; }
     if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} }
     if (ac && ac.resume) ac.resume();
     P = { cls: c, hp: c.hp, maxHp: c.hp, en: c.en, maxEn: c.en, atk: c.atk, crit: c.crit, heal: c.heal, gf: c.gf, guard: false, fifty: LV.fifty, healBonus: 0 };
-    enc = 0; decks = [[], [], []]; startFight();
+    enc = 0; decks = [[], [], []]; REP = newRep(); startFight();
   }
 
   function startFight() {
@@ -515,7 +530,7 @@ button.go small { color: #3d2c0a; }
       var qT = setTimeout(function () { if (!answered) choose(null, null); }, WAIT_Q[lvIdx()]);
       if (P.fifty > 0) {
         fb = btn('Aiuto del pubblico (' + P.fifty + ')', 'Toglie una risposta sbagliata.', function () {
-          if (answered) return; P.fifty--; fb.disabled = true; fb.firstChild.textContent = 'Aiuto usato';
+          if (answered) return; P.fifty--; REP.aids++; fb.disabled = true; fb.firstChild.textContent = 'Aiuto usato';
           var wrongs = buttons.filter(function (x) { return x[0] !== correct; });
           shuffle(wrongs).slice(0, 1).forEach(function (x) { x[1].disabled = true; });
         });
@@ -525,6 +540,7 @@ button.go small { color: #3d2c0a; }
       function choose(o, b) {
         if (answered) return; answered = true; clearTimeout(qT);
         var ok = o === correct;
+        REP.ans.push({ s: enc + 1, q: q[0], right: correct, got: o, ok: ok });
         buttons.forEach(function (x) { x[1].disabled = true; if (x[0] === correct) x[1].classList.add('ok'); });
         if (!ok) { if (b) b.classList.add('bad'); if (o === null) surprise(); else { shout(pickLine(), 4500); laugh(); } }
         if (fb) fb.disabled = true;
@@ -687,8 +703,50 @@ button.go small { color: #3d2c0a; }
     var box = h('div', 'card credits');
     lines.forEach(function (l, n) { var p = h('p', l[0], l[1]); p.style.animationDelay = (n * 0.7) + 's'; box.appendChild(p); });
     var end = h('p', 'big', 'Hai vinto il festival!'); end.style.animationDelay = (lines.length * 0.7) + 's'; box.appendChild(end);
-    panel([box, btn('Gioca ancora', 'Scegli di nuovo il tuo ruolo.', showStart, 'go')]);
+    panel([box, btn('Resoconto della sfida', 'Una pagina con il tuo punteggio, da fotografare e mandare al prof.', function () { showReport(true); }, 'go'), btn('Gioca ancora', 'Scegli di nuovo il tuo ruolo.', showStart)]);
     updateUI(); $('ecard').hidden = true;
+  }
+
+
+  /* ---------- resoconto finale (da fotografare) ---------- */
+  var REP = { ans: [], aids: 0 };
+  function newRep() { return { ans: [], aids: 0 }; }
+  function showReport(win) {
+    log(''); $('ecard').hidden = true; $('hcard').hidden = true; $('cv').style.display = 'none'; $('scene').textContent = ''; clearTimeout(idleT);
+    var ans = REP.ans, good = ans.filter(function (a) { return a.ok; }), bad = ans.filter(function (a) { return !a.ok; });
+    var timeouts = bad.filter(function (a) { return a.got === null; }).length;
+    var done = win ? ENEMIES.length : enc, pct = ans.length ? Math.round(good.length * 100 / ans.length) : 0;
+    var score = good.length * 10 + done * 20 + (win ? 100 : 0);
+    var box = h('div', 'card rep');
+    box.appendChild(h('h2', '', 'Resoconto della sfida'));
+    box.appendChild(h('p', 'verdict ' + (win ? 'w' : 'l'), win ? '✔ SFIDA VINTA' : '✘ SFIDA NON SUPERATA'));
+    var nm = document.createElement('input'); nm.type = 'text'; nm.placeholder = 'Scrivi qui nome e cognome'; nm.maxLength = 40; nm.setAttribute('aria-label', 'Nome e cognome');
+    try { nm.value = localStorage.getItem('bss_nome_giocatore') || ''; } catch (e) {}
+    nm.addEventListener('input', function () { try { localStorage.setItem('bss_nome_giocatore', nm.value); } catch (e) {} });
+    box.appendChild(nm);
+    var rows = [['Gioco', document.querySelector('h1').textContent], ['Data e ora', new Date().toLocaleString('it-IT')], ['Ruolo', P.cls.n], ['Livello', LV.n],
+      ['Scene superate', done + ' su ' + ENEMIES.length], ['Domande', ans.length], ['Risposte esatte', good.length + ' (' + pct + '%)'], ['Risposte sbagliate', bad.length - timeouts],
+      ['Tempo scaduto', timeouts], ['Aiuti del pubblico usati', REP.aids], ['PUNTEGGIO', score]];
+    var dl = document.createElement('dl');
+    rows.forEach(function (r) { dl.appendChild(h('dt', '', r[0])); dl.appendChild(h('dd', '', String(r[1]))); });
+    box.appendChild(dl);
+    box.appendChild(h('h3', '', 'Cose che sapevi (' + good.length + ')'));
+    var ul1 = document.createElement('ul');
+    if (!good.length) ul1.appendChild(h('li', 'x', 'Nessuna risposta esatta.'));
+    good.forEach(function (a) { ul1.appendChild(h('li', '', 'Scena ' + a.s + ' · ' + a.q)); });
+    box.appendChild(ul1);
+    box.appendChild(h('h3', '', 'Cose da ripassare (' + bad.length + ')'));
+    var ul2 = document.createElement('ul');
+    if (!bad.length) ul2.appendChild(h('li', '', 'Nessun errore: complimenti!'));
+    bad.forEach(function (a) {
+      var li = h('li', 'x', 'Scena ' + a.s + ' · ' + a.q), sm = document.createElement('small');
+      sm.appendChild(document.createTextNode(a.got === null ? 'Tempo scaduto. ' : 'Hai risposto: ' + a.got + '. '));
+      var b = document.createElement('b'); b.textContent = 'Giusta: ' + a.right; sm.appendChild(b); li.appendChild(sm); ul2.appendChild(li);
+    });
+    box.appendChild(ul2);
+    box.appendChild(h('p', 'hint', 'Fai lo screenshot di tutta la pagina (anche a scorrimento) e mandalo al prof.'));
+    panel([box, btn('Gioca ancora', 'Scegli di nuovo il tuo ruolo.', showStart, 'go')]);
+    try { window.scrollTo(0, 0); } catch (e) {}
   }
 
   function endRun(win) {
@@ -698,7 +756,8 @@ button.go small { color: #3d2c0a; }
     sfx(win ? 520 : 150, win ? 1040 : 60, 0.6, win ? 'triangle' : 'sawtooth', 0.07);
     panel([h('p', 'big', win ? 'Hai vinto il festival!' : 'Fine delle riprese'),
       h('p', 't', win ? 'Hai sconfitto tutti i nemici del set, compreso il Prof. Malato.' : 'Sei arrivato alla scena ' + (enc + 1) + ' di ' + ENEMIES.length + '.'),
-      btn('Gioca ancora', 'Scegli di nuovo il tuo ruolo.', showStart, 'go')]);
+      btn('Resoconto della sfida', 'Una pagina con il tuo punteggio, da fotografare e mandare al prof.', function () { showReport(win); }, 'go'),
+      btn('Gioca ancora', 'Scegli di nuovo il tuo ruolo.', showStart)]);
     updateUI();
   }
 
