@@ -377,7 +377,7 @@ button.go small { color: #3d2c0a; }
     enc = 0; decks = [[], [], []]; REP = newRep(); startFight();
   }
 
-  var HP_MUL = [1.6, 1.25, 1.1], DMG_MUL = [0.7, 0.8, 0.8]; /* partita di 10-15 minuti: scontri più lunghi ma meno dolorosi */ /* scontri più lunghi: servono più domande */
+  var HP_MUL = [0.9, 0.65, 0.64], DMG_MUL = [0.7, 1.0, 1.0]; /* ~30 domande a partita (il pool è di 30/30/24): scontri più brevi, danni medi, niente one-shot */
   function startFight() {
     if (P) P.basicUsed = false;
     var s = ENEMIES[enc];
@@ -485,6 +485,7 @@ button.go small { color: #3d2c0a; }
   }
   function hurtHero(d) {
     if (P.guard) d = Math.round(d * P.gf);
+    d = Math.min(d, Math.round(P.maxHp * 0.25)); /* rete di sicurezza: un solo colpo non toglie mai più di un quarto della vita massima */
     P.hp = Math.max(0, P.hp - d); fx.hHit = 0.35; num('-' + d, 'h', '#ff8a7a'); sfx(200, 70, 0.25, 'sawtooth', 0.06); updateUI();
     if (P.hp > 0) {
       P.streak = (P.streak || 0) + 1;
@@ -523,12 +524,7 @@ button.go small { color: #3d2c0a; }
   }
 
   async function enemyTurn() {
-    if (E.i > 0 && P.hp > 3 && Math.random() < 0.07) {
-      log(E.n + ' lancia una mossa speciale: Bocciatura totale!'); fx.eAtk = 0.5; await wait(600);
-      var lost = P.hp - 1; P.hp = 1; P.streak = 0; fx.hHit = 0.6; num('-' + lost, 'h', '#ff8a7a'); sfx(120, 40, 0.6, 'sawtooth', 0.08);
-      shout('BOCCIATURA TOTALE! Ti resta un filo di voto!', 3800); laugh(); updateUI();
-      P.guard = false; await wait(900); return;
-    }
+    /* Tolta la «Bocciatura totale» (porta a 1 punto vita di colpo): niente colpi che ammazzano d'un tratto. */
     var m = E.moves[E.i % E.moves.length];
     log(E.n + (m.k === 'heavy' ? ' lancia una mossa speciale: ' : ': ') + m.t + '!'); fx.eAtk = 0.3; await wait(500);
     if (m.k === 'atk' || m.k === 'heavy') hurtHero(m.v);
